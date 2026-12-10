@@ -1,42 +1,21 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 import { defaultContent } from '@/src/data/siteContent';
+import { parseDate } from '@/lib/dates';
+import { absoluteUrl } from '@/lib/seo';
 
-function parseSafeDate(dateStr?: string): Date {
-  if (!dateStr) return new Date();
-  const cleanStr = dateStr.replace(/(\d+)(st|nd|rd|th)/gi, '$1');
-  const d = new Date(cleanStr);
-  return isNaN(d.getTime()) ? new Date() : d;
-}
+const pages = [
+  '/', '/about', '/research', '/brics-special-articles', '/digieurasia', '/events',
+  '/events/volga-to-ganga', '/events/ierf-talks', '/our-people', '/write-for-us', '/contact',
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://www.indiaeurasia.org';
-  
-  const routes = [
-    '',
-    '/about',
-    '/research',
-    '/brics-special-articles',
-    '/digieurasia',
-    '/events/volga-to-ganga',
-    '/events/ierf-talks',
-    '/our-people',
-    '/write-for-us',
-    '/contact'
+  return [
+    // No lastModified for pages: a build date would claim every page changed on every deploy.
+    ...pages.map((path) => ({ url: absoluteUrl(path), priority: path === '/' ? 1 : 0.8 })),
+    ...defaultContent.publications.map((p) => ({
+      url: absoluteUrl(`/research/${p.id}`),
+      lastModified: parseDate(p.date) ?? undefined,
+      priority: 0.6,
+    })),
   ];
-
-  const sitemapRoutes: MetadataRoute.Sitemap = routes.map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: route === '' ? 'daily' : 'weekly',
-    priority: route === '' ? 1 : 0.8,
-  }));
-
-  const publicationRoutes: MetadataRoute.Sitemap = defaultContent.publications.map((pub) => ({
-    url: `${baseUrl}/research/${pub.id}`,
-    lastModified: parseSafeDate(pub.date),
-    changeFrequency: 'monthly',
-    priority: 0.6,
-  }));
-
-  return [...sitemapRoutes, ...publicationRoutes];
 }

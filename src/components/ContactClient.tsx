@@ -4,14 +4,13 @@ import React, { useState } from 'react';
 import { Mail, MapPin, Phone, ArrowRight, MessageSquare, CheckCircle, RefreshCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SubHero from '../components/SubHero';
-import { useContent } from '../context/ContentContext';
+import type { SiteContent } from '../data/siteContent';
+import { sendEnquiry } from './sendEnquiry';
 
 
-export default function ContactClient() {
-  const { content } = useContent();
-  if (!content || !content.contact) return null;
-  const c = content.contact;
-  const contactIcons = [<Mail size={24} />, <MapPin size={24} />, <Phone size={24} />];
+export default function ContactClient({ contact }: { contact: SiteContent['contact'] }) {
+  const c = contact;
+  const contactIcons = [<Mail key="1" size={24} />, <MapPin key="2" size={24} />, <Phone key="3" size={24} />];
 
   const [formData, setFormData] = useState({
     name: '',
@@ -19,24 +18,20 @@ export default function ContactClient() {
     subject: '',
     message: ''
   });
+  const [website, setWebsite] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const [failure, setFailure] = useState<{ message: string; mailto: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('submitting');
-
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    const newInquiry = {
-      type: 'contact',
-      data: formData,
-      date: new Date().toISOString()
-    };
-
-    const existing = JSON.parse(localStorage.getItem('ierf_inquiries') || '[]');
-    localStorage.setItem('ierf_inquiries', JSON.stringify([...existing, newInquiry]));
-
+    setFailure(null);
+    const result = await sendEnquiry({ type: 'contact', ...formData, website });
+    if (result.ok === false) {
+      setFailure(result);
+      setStatus('idle');
+      return;
+    }
     setStatus('success');
   };
 
@@ -76,7 +71,7 @@ export default function ContactClient() {
                 {c.info.map((info, idx) => (
                   <motion.a
                     key={idx}
-                    href={info.href}
+                    href={info.href === '#' ? undefined : info.href}
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
@@ -139,6 +134,8 @@ export default function ContactClient() {
                      </h3>
                      
                      <form className="space-y-8" onSubmit={handleSubmit}>
+                       {/* Honeypot for bots; hidden from people and screen readers. */}
+                       <input type="text" name="website" value={website} onChange={e => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] w-px h-px" />
                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                          <div className="space-y-3">
                            <label htmlFor="name" className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em] ml-1">Full Name</label>
@@ -196,6 +193,13 @@ export default function ContactClient() {
                          ></textarea>
                        </div>
                        
+                       {failure && (
+                         <p role="alert" className="text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-2xl p-4">
+                           {failure.message}{' '}
+                           <a href={failure.mailto} className="underline font-black">Send it by email instead</a>
+                         </p>
+                       )}
+
                        <button 
                          type="submit" 
                          disabled={status === 'submitting'}

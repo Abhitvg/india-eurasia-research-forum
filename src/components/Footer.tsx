@@ -4,35 +4,30 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Mail, MapPin, Facebook, Twitter, Instagram, Linkedin, Send, Check } from 'lucide-react';
-import { useContent } from '../context/ContentContext';
+import type { SiteContent } from '../data/siteContent';
+import { sendEnquiry } from './sendEnquiry';
 
-export default function Footer() {
-  const { content } = useContent();
-  const c = content.footer;
+export default function Footer({ footer, settings }: { footer: SiteContent['footer']; settings: SiteContent['settings'] }) {
+  const c = footer;
   const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const [failure, setFailure] = useState<{ message: string; mailto: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
 
     setStatus('submitting');
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 800));
-
-    const newInquiry = {
-      type: 'newsletter',
-      data: { email },
-      date: new Date().toISOString()
-    };
-
-    const existing = JSON.parse(localStorage.getItem('ierf_inquiries') || '[]');
-    localStorage.setItem('ierf_inquiries', JSON.stringify([...existing, newInquiry]));
-
+    setFailure(null);
+    const result = await sendEnquiry({ type: 'newsletter', email, website });
+    if (result.ok === false) {
+      setFailure(result);
+      setStatus('idle');
+      return;
+    }
     setStatus('success');
     setEmail('');
-    setTimeout(() => setStatus('idle'), 3000);
   };
 
   return (
@@ -52,7 +47,7 @@ export default function Footer() {
                  <img src="/ierf-logo.svg" alt="IERF Logo" className="w-full h-full object-contain relative z-10" />
               </div>
               <div className="flex items-center">
-                <span className="text-white font-bold text-[15px] tracking-wider" style={{ fontFamily: '"Playfair Display", serif', letterSpacing: '0.05em' }}>{content.settings?.siteName || "India Eurasia Research Forum"}</span>
+                <span className="text-white font-bold text-[15px] tracking-wider" style={{ fontFamily: 'var(--font-display)', letterSpacing: '0.05em' }}>{settings?.siteName || "India Eurasia Research Forum"}</span>
               </div>
             </Link>
             <p className="text-gray-200 text-sm leading-relaxed mb-8 max-w-sm">
@@ -60,9 +55,9 @@ export default function Footer() {
             </p>
             <div className="flex items-center space-x-4">
               {[
-                { icon: <Twitter size={18} />, href: content.settings?.socials.x, name: "X (Twitter)" },
-                { icon: <Instagram size={18} />, href: content.settings?.socials.instagram, name: "Instagram" },
-                { icon: <Linkedin size={18} />, href: content.settings?.socials.linkedin, name: "LinkedIn" },
+                { icon: <Twitter size={18} />, href: settings?.socials.x, name: "X (Twitter)" },
+                { icon: <Instagram size={18} />, href: settings?.socials.instagram, name: "Instagram" },
+                { icon: <Linkedin size={18} />, href: settings?.socials.linkedin, name: "LinkedIn" },
                 { icon: <Facebook size={18} />, href: "https://facebook.com/indiaeurasia", name: "Facebook" },
               ].filter(s => s.href).map((social, idx) => (
                 <a 
@@ -125,12 +120,14 @@ export default function Footer() {
               {status === 'success' ? (
                 <div className="flex items-center justify-center gap-2 bg-green-500/20 text-green-400 p-3 rounded-full border border-green-500/30 font-bold text-sm">
                   <Check size={16} />
-                  Subscribed!
+                  Request received
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="flex items-center bg-white/10 rounded-full p-1 border border-white/10 focus-within:border-[#E87722] transition-colors">
+                  <input type="text" name="website" value={website} onChange={e => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] w-px h-px" />
                   <input 
                     type="email" 
+                    aria-label="Email address for the newsletter"
                     required
                     value={email}
                     onChange={e => setEmail(e.target.value)}
@@ -152,6 +149,12 @@ export default function Footer() {
                   </button>
                 </form>
               )}
+              {failure && (
+                <p role="alert" className="mt-3 text-xs text-orange-200">
+                  {failure.message}{' '}
+                  <a href={failure.mailto} className="underline font-bold">Subscribe by email instead</a>
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -171,7 +174,7 @@ export default function Footer() {
                </div>
             </div>
             <div className="text-gray-300 text-xs font-medium">
-               {content.settings?.footerCopyright || `© ${new Date().getFullYear()} India Eurasia Research Forum. All rights reserved.`}
+               {settings?.footerCopyright || `© ${new Date().getFullYear()} India Eurasia Research Forum. All rights reserved.`}
             </div>
           </div>
         </div>

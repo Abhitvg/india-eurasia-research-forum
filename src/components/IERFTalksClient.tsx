@@ -5,12 +5,11 @@ import { motion } from 'motion/react';
 import { MessageSquare, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import SubHero from '../components/SubHero';
-import { useContent } from '../context/ContentContext';
+import type { SiteContent } from '../data/siteContent';
 
 
-export default function IERFTalksClient() {
-  const { content } = useContent();
-  const c = content.ierfTalks;
+export default function IERFTalksClient({ ierfTalks }: { ierfTalks: SiteContent['ierfTalks'] }) {
+  const c = ierfTalks;
   return (
     <div className="flex flex-col min-h-screen bg-[#F8FAFC]">
       

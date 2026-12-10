@@ -1,137 +1,98 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
+import { fail, requireAdmin } from '@/lib/auth';
+import { CONTENT_PATH, GitHubError, readBlob, readContentFile, repoConfig, writeFile } from '@/lib/github';
+import { merge } from '@/lib/merge';
+import { cleanHtml } from '@/lib/sanitize';
+import { slugify, validateContent } from '@/lib/validate';
 
-const REPO = 'india-eurasia-research-forum';
-const PATH = 'src/data/content.json';
-const BRANCH = 'main';
+const MAX_CONTENT_BYTES = 4 * 1024 * 1024;
+const noStore = { 'Cache-Control': 'no-store' };
 
-function getToken(): string | null {
-  const raw = process.env.GITHUB_TOKEN;
-  if (!raw) return null;
-  // Trim whitespace/newlines that commonly sneak in when pasting into Vercel UI
-  return raw.trim();
+const missingToken = () => fail(503, 'Publishing is not set up. Add GITHUB_TOKEN in the hosting settings, then redeploy.');
+
+function handle(error: unknown) {
+  if (error instanceof GitHubError) return fail(error.status === 409 || error.status === 422 ? 409 : 502, error.message);
+  console.error('Content API error', error);
+  return fail(500, 'Something went wrong while talking to GitHub.');
 }
 
-function friendlyGitHubError(status: number, body: string): string {
-  if (status === 401) {
-    return 'GitHub token is invalid or expired. Please generate a new Personal Access Token and update your .env / Vercel environment variables.';
-  }
-  if (status === 403) {
-    return 'GitHub token does not have permission to write to this repository. Ensure the token has "Contents: Read and write" scope.';
-  }
-  if (status === 404) {
-    return `Repository not found, or the token does not have access to it.`;
-  }
-  if (status === 409) {
-    return 'Conflict: The file was modified by another process. Please try saving again.';
-  }
-  if (status === 422) {
-    return 'GitHub rejected the request. The file SHA may be stale — please refresh and try again.';
-  }
-  return `GitHub API error (${status}): ${body.substring(0, 200)}`;
-}
-
-// GET /api/github/content — Health check: verify token + repo access
-export async function GET() {
-  const token = getToken();
-  if (!token) {
-    return NextResponse.json({ ok: false, error: 'GITHUB_TOKEN env var is not set' });
-  }
-
-  // 1. Check who the token belongs to
-  const userRes = await fetch('https://api.github.com/user', {
-    headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' },
-  });
-  if (!userRes.ok) {
-    return NextResponse.json({ ok: false, error: `Token invalid (${userRes.status})`, tokenLength: token.length, tokenPrefix: token.substring(0, 12) + '...' });
-  }
-  const user = await userRes.json();
-
-  // 2. Check repo access using the authenticated user's login
-  const owner = user.login;
-  const repoRes = await fetch(`https://api.github.com/repos/${owner}/${REPO}`, {
-    headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' },
-  });
-
-  return NextResponse.json({
-    ok: repoRes.ok,
-    user: user.login,
-    repoAccess: repoRes.ok ? 'granted' : `denied (${repoRes.status})`,
-    tokenLength: token.length,
-    tokenPrefix: token.substring(0, 12) + '...',
-    permissions: repoRes.ok ? (await repoRes.json()).permissions : null,
-  });
-}
-
-export async function POST(request: Request) {
+/** The editor always starts from what is published right now, not from a cached copy. */
+export async function GET(request: NextRequest) {
+  const refused = requireAdmin(request);
+  if (refused) return refused;
+  const repo = repoConfig();
+  if (!repo) return missingToken();
   try {
-    const token = getToken();
-    const { content } = await request.json();
-    
-    if (!token) {
-      return NextResponse.json({ success: false, message: 'Missing GITHUB_TOKEN environment variable. Add it to your .env file.' }, { status: 500 });
-    }
+    const { text, sha } = await readContentFile(repo);
+    return NextResponse.json({ success: true, content: JSON.parse(text), sha }, { headers: noStore });
+  } catch (error) {
+    return handle(error);
+  }
+}
 
-    // Validate content is not empty
-    if (!content || Object.keys(content).length === 0) {
-      return NextResponse.json({ success: false, message: 'Refusing to save empty content. This would break the site.' }, { status: 400 });
+// New articles get an ID from their title; changed article HTML is cleaned.
+function prepare(content: any, published: any) {
+  if (!Array.isArray(content?.publications)) return content;
+  const before = new Map<string, any>(published.publications.map((p: any) => [p.id, p]));
+  const taken = new Set<string>(content.publications.map((p: any) => p?.id).filter(Boolean));
+  const publications = content.publications.map((publication: any) => {
+    if (!publication || typeof publication !== 'object') return publication;
+    const next = { ...publication };
+    if (!next.id && typeof next.title === 'string') {
+      const base = slugify(next.title);
+      let id = base;
+      for (let n = 2; id && taken.has(id); n++) id = `${base}-${n}`;
+      next.id = id;
+      taken.add(id);
     }
-
-    // Resolve owner from the token itself
-    const userRes = await fetch('https://api.github.com/user', {
-      headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' },
-    });
-    if (!userRes.ok) {
-      const errorText = await userRes.text();
-      console.error('GitHub /user check failed:', userRes.status, errorText);
-      throw new Error(friendlyGitHubError(userRes.status, errorText));
+    for (const field of ['content', 'authorBio']) {
+      if (typeof next[field] === 'string' && next[field] !== before.get(next.id)?.[field]) next[field] = cleanHtml(next[field]);
     }
-    const user = await userRes.json();
-    const OWNER = user.login;
-    console.log(`Saving content as GitHub user: ${OWNER}, token length: ${token.length}`);
+    return next;
+  });
+  return { ...content, publications };
+}
 
-    const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
-    
-    // 1. Fetch current file to get the SHA
-    const getRes = await fetch(`${apiUrl}?ref=${BRANCH}`, {
-      headers: {
-        'Authorization': `token ${token}`,
-        'Accept': 'application/vnd.github.v3+json',
+export async function POST(request: NextRequest) {
+  const refused = requireAdmin(request);
+  if (refused) return refused;
+  const repo = repoConfig();
+  if (!repo) return missingToken();
+
+  const raw = await request.text();
+  if (Buffer.byteLength(raw) > MAX_CONTENT_BYTES) return fail(413, 'The content is too large to save.');
+  let body: { content?: unknown; sha?: unknown };
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return fail(400, 'The request was not valid.');
+  }
+  if (!body?.content || typeof body.content !== 'object' || typeof body.sha !== 'string' || !/^[0-9a-f]{40}$/.test(body.sha)) {
+    return fail(400, 'The request was not valid. Reload the page and try again.');
+  }
+
+  try {
+    const current = await readContentFile(repo);
+    const published = JSON.parse(current.text);
+    let content: any = body.content;
+
+    if (body.sha !== current.sha) {
+      const base = JSON.parse(await readBlob(repo, body.sha));
+      const merged = merge(base, content, published);
+      if (merged.conflicts.length) {
+        return fail(409, `Someone else changed the same part while you were editing: ${merged.conflicts.slice(0, 5).join(', ')}. Use Export to keep a copy of your work, then reload.`);
       }
-    });
-
-    let sha = undefined;
-    if (getRes.ok) {
-      const currentFile = await getRes.json();
-      sha = currentFile.sha;
-    } else if (getRes.status !== 404) {
-      const errorText = await getRes.text();
-      throw new Error(friendlyGitHubError(getRes.status, errorText));
+      content = merged.value;
     }
 
-    // 2. Commit the new file
-    const putRes = await fetch(apiUrl, {
-      method: 'PUT',
-      headers: {
-        'Authorization': `token ${token}`,
-        'Accept': 'application/vnd.github.v3+json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        message: 'Content update via Git-Backed CMS',
-        content: Buffer.from(JSON.stringify(content, null, 2)).toString('base64'),
-        sha,
-        branch: BRANCH
-      })
-    });
+    content = prepare(content, published);
+    const errors = validateContent(content, published);
+    if (errors.length) return fail(400, `Not saved. ${errors.slice(0, 5).join('. ')}.`, { errors });
 
-    if (!putRes.ok) {
-      const errorText = await putRes.text();
-      throw new Error(friendlyGitHubError(putRes.status, errorText));
-    }
-
-    return NextResponse.json({ success: true, message: 'Content successfully saved to GitHub!' });
-  } catch (err: any) {
-    console.error('API Error:', err);
-    return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+    const data = Buffer.from(`${JSON.stringify(content, null, 2)}\n`);
+    const sha = await writeFile(repo, CONTENT_PATH, data, 'Content update via Git-Backed CMS', current.sha);
+    return NextResponse.json({ success: true, content, sha }, { headers: noStore });
+  } catch (error) {
+    return handle(error);
   }
 }

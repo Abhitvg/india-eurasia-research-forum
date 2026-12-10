@@ -5,10 +5,16 @@ import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
-import { useContent } from '../context/ContentContext';
+import dynamic from 'next/dynamic';
+import type { SiteContent } from '../data/siteContent';
+import type { PublicationSummary } from '../data/publicationList';
 import ScrollReveal from '../components/ScrollReveal';
-import React from 'react';
-import EurasiaMap from '../components/EurasiaMap';
+
+// The map's outline data is large, so it is fetched separately after the page has loaded.
+const EurasiaMap = dynamic(() => import('../components/EurasiaMap'), {
+  ssr: false,
+  loading: () => <div className="max-w-6xl mx-auto min-h-[600px]" aria-hidden="true" />,
+});
 
 
 const heroImages = [
@@ -17,11 +23,8 @@ const heroImages = [
   '/images/hero3_new_opt.webp'
 ];
 
-export default function HomeClient() {
-  const { content } = useContent();
-  const c = content?.home || ({} as any);
-  const publications = content?.publications || [];
-  const recentPubs = publications.slice(0, 3);
+export default function HomeClient({ home, recent }: { home: SiteContent['home']; recent: PublicationSummary[] }) {
+  const c = home;
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   useEffect(() => {
@@ -313,12 +316,12 @@ export default function HomeClient() {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {recentPubs.map((pub: any, idx: number) => (
-                <Link href={`/research/${pub.id}`} key={idx} className="group flex flex-col bg-white rounded-[2rem] border border-gray-100 overflow-hidden hover:shadow-2xl transition-all hover:-translate-y-2">
+              {recent.map((pub) => (
+                <Link href={`/research/${pub.id}`} key={pub.id} className="group flex flex-col bg-white rounded-[2rem] border border-gray-100 overflow-hidden hover:shadow-2xl transition-all hover:-translate-y-2">
                   <div className="h-48 overflow-hidden relative">
                     <Image src={pub.image || '/images/hero1_new_opt.webp'} alt={pub.title} width={600} height={400} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                     <div className="absolute top-4 left-4 px-3 py-1 bg-white/90 backdrop-blur-sm text-[#1B3B5F] text-[10px] font-black uppercase tracking-widest rounded-full">
-                      {pub.category || "Research"}
+                      {pub.type || "Research"}
                     </div>
                   </div>
                   <div className="p-8 flex flex-col flex-grow">
@@ -387,10 +390,10 @@ export default function HomeClient() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {c.ierfWayPillars.map((pill, idx) => {
               const icons = [
-                <BookOpen className="text-blue-600" size={32} />, 
-                <Users className="text-[#E87722]" size={32} />, 
-                <Globe className="text-green-600" size={32} />, 
-                <Camera className="text-purple-600" size={32} />
+                <BookOpen key="1" className="text-blue-600" size={32} />, 
+                <Users key="2" className="text-[#E87722]" size={32} />, 
+                <Globe key="3" className="text-green-600" size={32} />, 
+                <Camera key="4" className="text-purple-600" size={32} />
               ];
               return (
                 <ScrollReveal key={idx} delay={idx * 0.15}>

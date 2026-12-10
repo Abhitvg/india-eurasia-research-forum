@@ -1,10 +1,13 @@
 import IERFTalksClient from '@/src/components/IERFTalksClient';
+import { defaultContent } from '@/src/data/siteContent';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'IERF Talks | IERF',
-  description: 'Expert insights, interviews, and discussions on the evolving geopolitical and economic landscape of Eurasia.',
-};
+export const metadata = pageMetadata(
+  '/events/ierf-talks',
+  'IERF Talks | IERF',
+  "Expert insights, interviews and discussions on the changing geopolitics and economics of Eurasia.",
+);
 
 export default function IERFTalks() {
-  return <IERFTalksClient />;
+  return <IERFTalksClient ierfTalks={defaultContent.ierfTalks} />;
 }

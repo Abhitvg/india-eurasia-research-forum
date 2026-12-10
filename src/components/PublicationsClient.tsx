@@ -1,62 +1,72 @@
 "use client";
 
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Calendar, ArrowRight, Search, Globe } from 'lucide-react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
-import { useParams, useSearchParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import SubHero from '../components/SubHero';
-import { useContent } from '../context/ContentContext';
+import type { PublicationSummary } from '../data/publicationList';
+import { REGIONS } from '../data/regions';
 import ScrollReveal from '../components/ScrollReveal';
 
 
-export default function PublicationsClient({ section = 'research' }: { section?: 'research' | 'brics' }) {
-  const { content } = useContent();
-  const searchParams = useSearchParams();
+export default function PublicationsClient({ section, publications }: { section: 'research' | 'brics'; publications: PublicationSummary[] }) {
   const router = useRouter();
-  const c = content?.publications || ({} as any);
-  const pubs = content?.publications || [];
   const categories = section === 'brics' ? ['All'] : ['All', 'Perspectives', 'Commentary', 'Stories from Eurasia', 'Research Notes'];
-  
+
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
-  const regionFilter = searchParams.get('region');
+  const [regionFilter, setRegionFilter] = useState<string | null>(null);
+  const [bodies, setBodies] = useState<Record<string, string> | null>(null);
 
-  // Sync region filter with search query or state if needed, 
-  // but for now let's just add it to the filter logic
-  
-  const filteredPubs = pubs.filter(pub => {
-    const isBricsArticle = pub.type.trim().toLowerCase() === 'brics special articles';
-    if (section === 'brics' && !isBricsArticle) return false;
-    if (section === 'research' && isBricsArticle) return false;
-    // Category Filter
+  // Read in the browser so the page itself can be pre-rendered with the article list in it.
+  useEffect(() => {
+    // The address bar is only available after mount, so this one extra render is intended.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRegionFilter(new URLSearchParams(window.location.search).get('region'));
+  }, []);
+
+  // Full-text search: article bodies are downloaded the first time someone types.
+  const searching = searchQuery.length > 0;
+  useEffect(() => {
+    if (!searching || bodies) return;
+    fetch('/search-index.json')
+      .then((r) => r.json())
+      .then(setBodies)
+      .catch(() => {});
+  }, [searching, bodies]);
+
+  const region = REGIONS.find((r) => r.id === regionFilter);
+  // Show everything, with a note, when no article has been tagged for the chosen region yet.
+  const regionHasArticles = publications.some((p) => p.region === regionFilter);
+
+  const filteredPubs = publications.filter((pub) => {
     const pubType = pub.type.toLowerCase();
-    const activeLower = activeCategory.toLowerCase();
     let matchesCategory = activeCategory === 'All';
     if (!matchesCategory) {
       if (activeCategory === 'Research Notes') {
         matchesCategory = pubType.includes('research note') || pubType.includes('working paper');
       } else {
-        matchesCategory = pubType === activeLower;
+        matchesCategory = pubType === activeCategory.toLowerCase();
       }
     }
 
-    // Region Filter (from Map)
-    const matchesRegion = !regionFilter || pub.region === regionFilter;
+    const matchesRegion = !region || !regionHasArticles || pub.region === region.id;
 
-    // Search Filter
-    const searchLower = searchQuery.toLowerCase();
-    const matchesSearch = 
-      pub.title.toLowerCase().includes(searchLower) || 
-      pub.description.toLowerCase().includes(searchLower) || 
-      pub.author.toLowerCase().includes(searchLower) ||
-      (pub.content && pub.content.toLowerCase().includes(searchLower));
+    const query = searchQuery.toLowerCase();
+    const matchesSearch =
+      pub.title.toLowerCase().includes(query) ||
+      pub.description.toLowerCase().includes(query) ||
+      pub.author.toLowerCase().includes(query) ||
+      !!bodies?.[pub.id]?.includes(query);
 
     return matchesCategory && matchesSearch && matchesRegion;
   });
 
   const clearRegionFilter = () => {
-    router.replace(section === 'brics' ? '/brics-special-articles' : '/research');
+    setRegionFilter(null);
+    router.replace(section === 'brics' ? '/brics-special-articles' : '/research', { scroll: false });
   };
   
   return (
@@ -74,10 +84,10 @@ export default function PublicationsClient({ section = 'research' }: { section?:
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 -mt-10 relative z-20 w-full">
         
         {/* Active Region Filter Badge */}
-        {regionFilter && (
+        {region && (
           <div className="mb-8 flex justify-center">
             <div className="inline-flex items-center gap-3 px-6 py-2 bg-[#E87722]/10 border border-[#E87722]/20 rounded-full text-[#E87722] text-[10px] font-black uppercase tracking-widest animate-in fade-in slide-in-from-top-4 duration-500">
-              <Globe size={14} /> Showing Region: {regionFilter.replace('-', ' ')}
+              <Globe size={14} /> {regionHasArticles ? `Showing Region: ${region.name}` : `No articles tagged ${region.name} yet, showing all`}
               <button 
                 onClick={clearRegionFilter}
                 className="ml-2 p-1 hover:bg-[#E87722]/20 rounded-full transition-colors"
@@ -97,6 +107,7 @@ export default function PublicationsClient({ section = 'research' }: { section?:
               type="text" 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search articles"
               placeholder={section === 'brics' ? "Search BRICS articles, authors, and topics..." : "Search research papers, notes, and analysis..."} 
               className="w-full pl-16 pr-6 py-5 bg-white rounded-2xl outline-none focus:ring-4 focus:ring-[#E87722]/10 transition-all border border-gray-100 focus:border-[#E87722]/40 text-lg font-medium shadow-sm hover:shadow-md hover:border-[#E87722]/20"
             />
@@ -194,12 +205,6 @@ export default function PublicationsClient({ section = 'research' }: { section?:
           </div>
         )}
         
-        {/* Load More */}
-        <div className="mt-20 text-center">
-           <button className="inline-flex items-center justify-center px-10 py-5 bg-white border border-gray-200 text-[#1B3B5F] text-xs font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-[#E87722] hover:text-white hover:border-[#E87722] transition-all shadow-xl hover:shadow-[0_0_20px_rgba(232,119,34,0.3)] hover:-translate-y-1 group">
-              {section === 'brics' ? 'EXPLORE BRICS ARTICLES' : 'LOAD MORE INSIGHTS'} <ArrowRight size={18} className="ml-3 group-hover:translate-x-2 transition-transform" />
-           </button>
-        </div>
       </div>
     </div>
   );

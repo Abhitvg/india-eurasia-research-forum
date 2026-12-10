@@ -1,98 +1,79 @@
+import { notFound } from 'next/navigation';
 import PublicationDetailClient from '@/src/components/PublicationDetailClient';
 import { defaultContent } from '@/src/data/siteContent';
+import { FALLBACK_IMAGE } from '@/src/data/publicationList';
+import { cleanHtml } from '@/lib/sanitize';
+import { parseDate } from '@/lib/dates';
+import { absoluteUrl, jsonLd, shorten } from '@/lib/seo';
 
-function parseSafeDate(dateStr?: string): string {
-  if (!dateStr) return new Date().toISOString();
-  const cleanStr = dateStr.replace(/(\d+)(st|nd|rd|th)/gi, '$1');
-  const d = new Date(cleanStr);
-  return (isNaN(d.getTime()) ? new Date() : d).toISOString();
+export const dynamicParams = false;
+
+type Props = { params: Promise<{ id: string }> };
+
+const find = async (params: Props['params']) => {
+  const { id } = await params;
+  return defaultContent.publications.find((p) => p.id === id);
+};
+
+export function generateStaticParams() {
+  return defaultContent.publications.map((p) => ({ id: p.id }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params;
-  const publication = defaultContent.publications.find(p => p.id === resolvedParams.id);
-  
-  if (!publication) {
-    return {
-      title: 'Publication Not Found | IERF',
-    };
-  }
+export async function generateMetadata({ params }: Props) {
+  const publication = await find(params);
+  if (!publication) return { title: 'Publication Not Found | IERF' };
 
+  const title = `${publication.title} | IERF Research`;
+  const description = shorten(publication.description);
   return {
-    title: `${publication.title} | IERF Research`,
-    description: publication.description,
+    title,
+    description,
+    alternates: { canonical: `/research/${publication.id}` },
     openGraph: {
       title: publication.title,
-      description: publication.description,
-      images: [
-        {
-          url: publication.image,
-          width: 1200,
-          height: 630,
-          alt: publication.title,
-        },
-      ],
-      type: 'article',
-      publishedTime: parseSafeDate(publication.date),
+      description,
+      url: `/research/${publication.id}`,
+      images: [{ url: publication.image || FALLBACK_IMAGE, alt: publication.title }],
+      type: 'article' as const,
+      publishedTime: parseDate(publication.date)?.toISOString(),
       authors: [publication.author],
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: publication.title,
-      description: publication.description,
-      images: [publication.image],
-    },
+    twitter: { card: 'summary_large_image' as const, title: publication.title, description, images: [publication.image || FALLBACK_IMAGE] },
   };
 }
 
-export async function generateStaticParams() {
-  return defaultContent.publications.map((pub) => ({
-    id: pub.id,
-  }));
-}
+export default async function PublicationDetail({ params }: Props) {
+  const publication = await find(params);
+  if (!publication) notFound();
 
-export default async function PublicationDetail({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params;
-  const publication = defaultContent.publications.find(p => p.id === resolvedParams.id);
-
-  if (!publication) {
-    return <PublicationDetailClient />;
-  }
-
-  const safeDate = parseSafeDate(publication.date);
-
+  const published = parseDate(publication.date)?.toISOString();
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: publication.title,
-    image: [
-      publication.image || 'https://www.indiaeurasia.org/og-image.webp'
-    ],
-    datePublished: safeDate,
-    dateModified: safeDate,
-    author: [{
-      '@type': 'Person',
-      name: publication.author,
-      url: 'https://www.indiaeurasia.org/our-people'
-    }],
+    image: [absoluteUrl(publication.image || FALLBACK_IMAGE)],
+    datePublished: published,
+    dateModified: published,
+    author: [{ '@type': 'Person', name: publication.author, url: absoluteUrl('/our-people') }],
     publisher: {
       '@type': 'Organization',
       name: 'India Eurasia Research Forum',
-      logo: {
-        '@type': 'ImageObject',
-        url: 'https://www.indiaeurasia.org/ierf-logo.svg'
-      }
+      logo: { '@type': 'ImageObject', url: absoluteUrl('/ierf-logo.svg') },
     },
-    description: publication.description
+    description: publication.description,
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleJsonLd) }} />
+      <PublicationDetailClient
+        publication={{
+          ...publication,
+          image: publication.image || FALLBACK_IMAGE,
+          content: cleanHtml(publication.content),
+          authorBio: publication.authorBio && cleanHtml(publication.authorBio),
+        }}
       />
-      <PublicationDetailClient />
     </>
   );
 }

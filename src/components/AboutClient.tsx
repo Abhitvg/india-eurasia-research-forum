@@ -4,20 +4,19 @@ import { motion } from 'motion/react';
 import { Search, BookOpen, MessageCircle, Handshake, Target, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import SubHero from '../components/SubHero';
-import { useContent } from '../context/ContentContext';
+import type { SiteContent } from '../data/siteContent';
 
 
 const pillarIcons = [
-  <Search size={28} />,
-  <MessageCircle size={28} />,
-  <Handshake size={28} />,
-  <Target size={28} />,
+  <Search key="1" size={28} />,
+  <MessageCircle key="2" size={28} />,
+  <Handshake key="3" size={28} />,
+  <Target key="4" size={28} />,
 ];
 const pillarColors = ['from-blue-500 to-blue-700', 'from-[#E87722] to-orange-700', 'from-emerald-500 to-emerald-700', 'from-purple-500 to-purple-700'];
 
-export default function AboutClient() {
-  const { content } = useContent();
-  const c = content.about;
+export default function AboutClient({ about }: { about: SiteContent['about'] }) {
+  const c = about;
   return (
     <div className="flex flex-col min-h-screen bg-[#F8FAFC] pb-24">
       

@@ -1,15 +1,15 @@
-import { Suspense } from 'react';
 import PublicationsClient from '@/src/components/PublicationsClient';
+import { defaultContent } from '@/src/data/siteContent';
+import { isBrics, summaries } from '@/src/data/publicationList';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'BRICS Special Articles | IERF',
-  description: 'Explore BRICS-focused research, expert perspectives, and policy analysis from the India Eurasia Research Forum.',
-};
+export const metadata = pageMetadata(
+  '/brics-special-articles',
+  'BRICS Special Articles | IERF',
+  'BRICS-focused research, expert perspectives and policy analysis from the India Eurasia Research Forum.',
+);
 
 export default function BricsSpecialArticlesPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center pt-20"><div className="w-8 h-8 border-4 border-[#1B3B5F] border-t-transparent rounded-full animate-spin"></div></div>}>
-      <PublicationsClient section="brics" />
-    </Suspense>
-  );
+  const publications = summaries(defaultContent.publications).filter((p) => isBrics(p));
+  return <PublicationsClient section="brics" publications={publications} />;
 }

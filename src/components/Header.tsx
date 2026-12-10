@@ -14,39 +14,10 @@ export default function Header() {
   const [isEventsOpen, setIsEventsOpen] = useState(false);
   const [isResearchOpen, setIsResearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  // Detect current language from googtrans cookie on initial load
-  const getLangFromCookie = (): 'EN' | 'HI' | 'RU' => {
-    if (typeof document === 'undefined') return 'EN';
-    const match = document.cookie.match(/googtrans=\/en\/(\w+)/);
-    if (!match) return 'EN';
-    if (match[1] === 'hi') return 'HI';
-    if (match[1] === 'ru') return 'RU';
-    return 'EN';
-  };
-  const [lang, setLang] = useState<'EN' | 'HI' | 'RU'>('EN');
-
-  useEffect(() => {
-    setLang(getLangFromCookie());
-  }, []);
-
-  const switchLanguage = (l: 'EN' | 'HI' | 'RU') => {
-    setLang(l);
-    const langMap: Record<string, string> = { EN: 'en', HI: 'hi', RU: 'ru' };
-    const target = langMap[l];
-
-    // Try live switch via hidden Google Translate combo select
-    const combo = document.querySelector<HTMLSelectElement>('.goog-te-combo');
-    if (combo) {
-      combo.value = target;
-      combo.dispatchEvent(new Event('change'));
-      return;
-    }
-
-    // Fallback: Set cookie and reload
-    const domain = window.location.hostname;
-    document.cookie = `googtrans=/en/${target};path=/;domain=${domain}`;
-    document.cookie = `googtrans=/en/${target};path=/`;
-    window.location.reload();
+  // Hindi and Russian open Google's translated copy of the current page.
+  const switchLanguage = (l: 'HI' | 'RU') => {
+    const page = `https://www.indiaeurasia.org${pathname || '/'}`;
+    window.location.assign(`https://translate.google.com/translate?sl=en&tl=${l.toLowerCase()}&u=${encodeURIComponent(page)}`);
   };
 
   useEffect(() => {
@@ -96,7 +67,7 @@ export default function Header() {
               } ${
                 scrolled ? 'text-[13px] md:text-[16px]' : 'text-[14px] md:text-[18px]'
               }`}
-              style={{ fontFamily: '"Playfair Display", serif' }}
+              style={{ fontFamily: 'var(--font-display)' }}
             >
               India Eurasia Research Forum
             </span>
@@ -125,8 +96,16 @@ export default function Header() {
               className="relative"
               onMouseEnter={() => setIsEventsOpen(true)}
               onMouseLeave={() => setIsEventsOpen(false)}
+              onKeyDown={(e) => { if (e.key === 'Escape') setIsEventsOpen(false); }}
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsEventsOpen(false); }}
+              onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setIsEventsOpen(false); }}
             >
-              <button className={`flex items-center whitespace-nowrap gap-1 px-3 py-2 rounded-full text-[13px] font-semibold transition-all duration-200 ${
+              <button
+                type="button"
+                aria-expanded={isEventsOpen}
+                aria-haspopup="true"
+                onClick={(e) => { setIsEventsOpen(e.detail === 0 ? !isEventsOpen : true); setIsResearchOpen(false); }}
+                className={`flex items-center whitespace-nowrap gap-1 px-3 py-2 rounded-full text-[13px] font-semibold transition-all duration-200 ${
                 isLight ? 'text-white' : 'text-[#1B3B5F]'
               } hover:bg-[#E87722]/10 hover:text-[#E87722]`}>
                 Events <ChevronDown size={13} className={`transition-transform duration-300 ${isEventsOpen ? 'rotate-180' : ''}`} />
@@ -160,8 +139,16 @@ export default function Header() {
               className="relative"
               onMouseEnter={() => setIsResearchOpen(true)}
               onMouseLeave={() => setIsResearchOpen(false)}
+              onKeyDown={(e) => { if (e.key === 'Escape') setIsResearchOpen(false); }}
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsResearchOpen(false); }}
+              onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setIsResearchOpen(false); }}
             >
-              <button className={`flex items-center whitespace-nowrap gap-1 px-3 py-2 rounded-full text-[13px] font-semibold transition-all duration-200 ${
+              <button
+                type="button"
+                aria-expanded={isResearchOpen}
+                aria-haspopup="true"
+                onClick={(e) => { setIsResearchOpen(e.detail === 0 ? !isResearchOpen : true); setIsEventsOpen(false); }}
+                className={`flex items-center whitespace-nowrap gap-1 px-3 py-2 rounded-full text-[13px] font-semibold transition-all duration-200 ${
                 isLight ? 'text-white' : 'text-[#1B3B5F]'
               } hover:bg-[#E87722]/10 hover:text-[#E87722]`}>
                 Research & Analysis <ChevronDown size={13} className={`transition-transform duration-300 ${isResearchOpen ? 'rotate-180' : ''}`} />
@@ -211,14 +198,12 @@ export default function Header() {
             transition={{ type: 'spring', stiffness: 400, damping: 35 }}
             className="hidden md:flex items-center gap-1 p-1 rounded-full"
           >
-            {(['EN', 'HI', 'RU'] as const).map((l) => (
+            {(['HI', 'RU'] as const).map((l) => (
               <button
                 key={l}
                 onClick={() => switchLanguage(l)}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-black transition-all ${lang === l
-                  ? 'bg-white text-[#1B3B5F] shadow-sm'
-                  : `${isLight ? 'text-white/60 hover:text-white' : 'text-[#1B3B5F]/60 hover:text-[#1B3B5F]'}`
-                } text-[10px] font-black transition-all`}
+                aria-label={l === 'HI' ? 'Read this page in Hindi' : 'Read this page in Russian'}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-black transition-all ${isLight ? 'text-white/80 hover:text-white' : 'text-[#1B3B5F]/70 hover:text-[#1B3B5F]'}`}
               >
                 {l}
               </button>
@@ -307,18 +292,15 @@ export default function Header() {
                 <div className="space-y-6">
                   {/* Language Selector in Mobile Menu */}
                   <div className="bg-gray-50 rounded-2xl p-4 flex flex-col gap-3">
-                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1">Select Language</span>
+                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1">Translate this page</span>
                     <div className="flex items-center gap-2">
-                      {(['EN', 'HI', 'RU'] as const).map((l) => (
+                      {(['HI', 'RU'] as const).map((l) => (
                         <button
                           key={l}
                           onClick={() => switchLanguage(l)}
-                          className={`flex-1 py-3 rounded-xl text-xs font-black transition-all ${lang === l
-                            ? 'bg-[#1B3B5F] text-white shadow-lg shadow-[#1B3B5F]/20'
-                            : 'bg-white text-[#1B3B5F] border border-gray-100 hover:border-[#1B3B5F]/30'
-                          }`}
+                          className="flex-1 py-3 rounded-xl text-xs font-black transition-all bg-white text-[#1B3B5F] border border-gray-100 hover:border-[#1B3B5F]/30"
                         >
-                          {l === 'EN' ? 'English' : l === 'HI' ? 'हिन्दी' : 'Русский'}
+                          {l === 'HI' ? 'हिन्दी' : 'Русский'}
                         </button>
                       ))}
                     </div>
@@ -368,9 +350,9 @@ export default function Header() {
 
                 <div className="space-y-4">
                   <div className="flex justify-center gap-6">
-                    <Facebook size={20} className="text-gray-400 hover:text-[#1B3B5F] transition-colors" />
-                    <Twitter size={20} className="text-gray-400 hover:text-[#1B3B5F] transition-colors" />
-                    <Instagram size={20} className="text-gray-400 hover:text-[#1B3B5F] transition-colors" />
+                    <a href="https://facebook.com/indiaeurasia" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook size={20} className="text-gray-500 hover:text-[#1B3B5F] transition-colors" /></a>
+                    <a href="https://x.com/IndiaEurasia" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><Twitter size={20} className="text-gray-500 hover:text-[#1B3B5F] transition-colors" /></a>
+                    <a href="https://www.instagram.com/indiaeurasiaresearchforum/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={20} className="text-gray-500 hover:text-[#1B3B5F] transition-colors" /></a>
                   </div>
                   <p className="text-[10px] text-gray-400 text-center font-bold uppercase tracking-widest leading-relaxed">
                     IERF • © 2026<br />All Rights Reserved
