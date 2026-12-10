@@ -533,7 +533,6 @@ export default function Admin() {
   };
 
   const handleSave = async () => {
-    updateContent(draft);
     setIsSaving(true);
     setDeployStatus('idle');
     try {
