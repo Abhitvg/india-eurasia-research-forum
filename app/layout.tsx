@@ -6,7 +6,9 @@ import '../src/index.css';
 import AdminLayoutGuard from '../src/components/AdminLayoutGuard';
 import Footer from '../src/components/Footer';
 import { defaultContent } from '../src/data/siteContent';
-import { jsonLd, SITE_URL } from '../lib/seo';
+import JsonLd from '../src/components/JsonLd';
+import { organization, website } from '../lib/schema';
+import { SITE_URL } from '../lib/seo';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -44,24 +46,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const orgJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'India Eurasia Research Forum',
-    alternateName: 'IERF',
-    url: 'https://www.indiaeurasia.org',
-    logo: 'https://www.indiaeurasia.org/ierf-logo.svg',
-    sameAs: Object.values(defaultContent.settings.socials).filter(Boolean),
-  };
-
   return (
     <html lang="en" className="scroll-smooth">
       <head>
         <link rel="alternate" type="application/rss+xml" title="IERF research" href="/feed.xml" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLd(orgJsonLd) }}
-        />
+        <JsonLd data={organization(Object.values(defaultContent.settings.socials).filter(Boolean))} />
+        <JsonLd data={website()} />
+        {/* Without JavaScript, show content that would otherwise wait for its entrance animation. */}
+        <noscript><style>{'[style*="opacity:0"]{opacity:1!important;transform:none!important}'}</style></noscript>
       </head>
       <body className="font-sans text-slate-900 bg-[#FAFAFA] min-h-screen flex flex-col antialiased selection:bg-[#E87722] selection:text-white overflow-x-hidden">
         <AdminLayoutGuard footer={<Footer footer={defaultContent.footer} settings={defaultContent.settings} />}>

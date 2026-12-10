@@ -1,3 +1,5 @@
+import JsonLd from '@/src/components/JsonLd';
+import { breadcrumbs } from '@/lib/schema';
 import DigiEurasiaClient from '@/src/components/DigiEurasiaClient';
 import { defaultContent } from '@/src/data/siteContent';
 import { pageMetadata } from '@/lib/seo';
@@ -9,5 +11,10 @@ export const metadata = pageMetadata(
 );
 
 export default function DigiEurasia() {
-  return <DigiEurasiaClient digieurasia={defaultContent.digieurasia} />;
+  return (
+    <>
+      <JsonLd data={breadcrumbs([['DigiEurasia', '/digieurasia']])} />
+      <DigiEurasiaClient digieurasia={defaultContent.digieurasia} />
+    </>
+  );
 }

@@ -1,3 +1,5 @@
+import JsonLd from '@/src/components/JsonLd';
+import { breadcrumbs } from '@/lib/schema';
 import PublicationsClient from '@/src/components/PublicationsClient';
 import { defaultContent } from '@/src/data/siteContent';
 import { isBrics, summaries } from '@/src/data/publicationList';
@@ -11,5 +13,10 @@ export const metadata = pageMetadata(
 
 export default function BricsSpecialArticlesPage() {
   const publications = summaries(defaultContent.publications).filter((p) => isBrics(p));
-  return <PublicationsClient section="brics" publications={publications} />;
+  return (
+    <>
+      <JsonLd data={breadcrumbs([['BRICS Special Articles', '/brics-special-articles']])} />
+      <PublicationsClient section="brics" publications={publications} />
+    </>
+  );
 }

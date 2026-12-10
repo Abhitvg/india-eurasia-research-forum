@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { merge } from '../lib/merge.ts';
 import { slugify, validateContent } from '../lib/validate.ts';
-import { isPast, newestFirst, parseDate } from '../lib/dates.ts';
+import { isoDate, isPast, newestFirst, parseDate } from '../lib/dates.ts';
+import { authorsOf, findMember } from '../lib/authors.ts';
 
 const live = () => JSON.parse(fs.readFileSync(new URL('../src/data/content.json', import.meta.url), 'utf8'));
 
@@ -85,4 +86,18 @@ test('events move to the past only after their day or month ends', () => {
   assert.equal(isPast('December 2026', now), false);
   assert.equal(isPast('2026', now), false);
   assert.equal(isPast('Ongoing Platform', now), false);
+});
+
+test('dates given to search engines are no more precise than what was typed', () => {
+  assert.equal(isoDate('27th October 2026'), '2026-10-27');
+  assert.equal(isoDate('April 2026'), '2026-04');
+  assert.equal(isoDate('2026'), '2026');
+  assert.equal(isoDate('Ongoing'), undefined);
+});
+
+test('author pages join spellings of one person and skip the organisation', () => {
+  const authors = authorsOf([{ author: 'Dr. Asha Rao ' }, { author: 'Asha Rao' }, { author: 'IERF' }]);
+  assert.deepEqual(authors.map((a) => [a.slug, a.articles.length]), [['asha-rao', 2]]);
+  const content = live();
+  assert.ok(findMember(content.team, 'Pravesh Kumar Gupta'));
 });

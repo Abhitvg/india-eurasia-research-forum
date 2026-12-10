@@ -1,3 +1,5 @@
+import JsonLd from '@/src/components/JsonLd';
+import { breadcrumbs } from '@/lib/schema';
 import VolgaToGangaClient from '@/src/components/VolgaToGangaClient';
 import { defaultContent } from '@/src/data/siteContent';
 import { pageMetadata } from '@/lib/seo';
@@ -9,5 +11,10 @@ export const metadata = pageMetadata(
 );
 
 export default function VolgaToGanga() {
-  return <VolgaToGangaClient volgaToGanga={defaultContent.volgaToGanga} />;
+  return (
+    <>
+      <JsonLd data={breadcrumbs([['Volga to Ganga', '/events/volga-to-ganga']])} />
+      <VolgaToGangaClient volgaToGanga={defaultContent.volgaToGanga} />
+    </>
+  );
 }

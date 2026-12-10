@@ -3,11 +3,25 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useScroll, useSpring } from 'motion/react';
+import { useState } from 'react';
 import { Calendar, User, ArrowLeft, Download, Share2, Printer, Clock, BookOpen, ExternalLink } from 'lucide-react';
 import type { PublicationData } from '../data/siteContent';
+import type { PublicationSummary } from '../data/publicationList';
 
 
-export default function PublicationDetailClient({ publication }: { publication: PublicationData }) {
+type Props = {
+  publication: PublicationData;
+  summary?: string;
+  authorPath?: string;
+  citation: string;
+  related: PublicationSummary[];
+};
+
+export default function PublicationDetailClient({ publication, summary, authorPath, citation, related }: Props) {
+  // Shown on the page instead of a pop-up, which would block assistive tools and browser agents.
+  const [notice, setNotice] = useState('');
+  const copy = (text: string, done: string) =>
+    navigator.clipboard.writeText(text).then(() => setNotice(done), () => setNotice('Could not copy'));
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
@@ -66,7 +80,11 @@ export default function PublicationDetailClient({ publication }: { publication: 
             <div className="flex flex-wrap items-center gap-6 text-gray-200 text-sm font-semibold drop-shadow-md">
               <div className="flex items-center">
                 <User size={16} className="mr-2 text-[#E87722]" />
-                <span className="font-bold text-white">{publication.author}</span>
+                {authorPath ? (
+                  <Link href={authorPath} rel="author" className="font-bold text-white underline underline-offset-4 hover:text-[#E87722]">{publication.author}</Link>
+                ) : (
+                  <span className="font-bold text-white">{publication.author}</span>
+                )}
               </div>
               <div className="flex items-center">
                 <Calendar size={16} className="mr-2 text-[#E87722]" />
@@ -132,23 +150,21 @@ export default function PublicationDetailClient({ publication }: { publication: 
             <div className="p-6 md:p-12">
               {/* Share & Actions */}
               <div className="flex justify-end gap-3 mb-10 pb-6 border-b border-gray-100">
-                <button 
+                <span role="status" className="self-center mr-auto text-sm font-semibold text-[#1B3B5F]">{notice}</span>
+                <button
+                  type="button"
                   onClick={() => {
                     if (navigator.share) {
-                      navigator.share({
-                        title: publication.title,
-                        url: window.location.href,
-                      }).catch(console.error);
+                      navigator.share({ title: publication.title, url: window.location.href }).catch(() => {});
                     } else {
-                      navigator.clipboard.writeText(window.location.href);
-                      alert('Link copied to clipboard!');
+                      copy(window.location.href, 'Link copied');
                     }
                   }}
-                  className="p-2.5 rounded-full bg-gray-50 text-gray-500 hover:bg-[#1B3B5F] hover:text-white transition-all shadow-sm" title="Share Article"
+                  className="p-2.5 rounded-full bg-gray-50 text-gray-500 hover:bg-[#1B3B5F] hover:text-white transition-all shadow-sm" title="Share article" aria-label="Share article"
                 >
                   <Share2 size={18} />
                 </button>
-                <button onClick={() => window.print()} className="p-2.5 rounded-full bg-gray-50 text-gray-500 hover:bg-[#1B3B5F] hover:text-white transition-all shadow-sm" title="Print">
+                <button onClick={() => window.print()} className="p-2.5 rounded-full bg-gray-50 text-gray-500 hover:bg-[#1B3B5F] hover:text-white transition-all shadow-sm" title="Print" aria-label="Print article">
                   <Printer size={18} />
                 </button>
                 {publication.pdf ? (
@@ -161,6 +177,10 @@ export default function PublicationDetailClient({ publication }: { publication: 
                   </button>
                 )}
               </div>
+
+              {summary && (
+                <p className="mb-10 text-lg md:text-xl text-[#1B3B5F] font-medium leading-relaxed border-l-4 border-[#E87722] pl-5">{summary}</p>
+              )}
 
               {/* Main Text Content */}
               <div 
@@ -216,10 +236,10 @@ export default function PublicationDetailClient({ publication }: { publication: 
               {(bio || authorImg) && (
                 <div className="mt-20 pt-12 border-t border-gray-100 flex flex-col items-center md:items-start gap-8">
                    <div className="w-full">
-                      <h5 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center">
+                      <h2 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center">
                          <span className="w-8 h-[1px] bg-gray-200 mr-4"></span>
                          About the Author
-                      </h5>
+                      </h2>
                    </div>
                    <div className="flex flex-col md:flex-row items-center md:items-start gap-8 w-full justify-start">
                    {authorImg && (
@@ -233,10 +253,12 @@ export default function PublicationDetailClient({ publication }: { publication: 
                      </div>
                    )}
                    <div className="text-center md:text-left flex-1">
-                      <h4 className="text-lg font-bold text-[#1B3B5F] mb-2">{publication.author}</h4>
+                      <h3 className="text-lg font-bold text-[#1B3B5F] mb-2">
+                        {authorPath ? <Link href={authorPath} className="hover:text-[#E87722]">{publication.author}</Link> : publication.author}
+                      </h3>
                       {bio && (
-                        <p 
-                          className="text-gray-500 text-sm italic leading-relaxed text-left"
+                        <div
+                          className="text-gray-600 text-sm italic leading-relaxed text-left"
                           dangerouslySetInnerHTML={{ __html: bio }}
                         />
                       )}
@@ -246,6 +268,31 @@ export default function PublicationDetailClient({ publication }: { publication: 
               )}
             </div>
           </div>
+
+          <aside aria-labelledby="cite-heading" className="mt-10 bg-white rounded-2xl border border-gray-100 p-6">
+            <h2 id="cite-heading" className="text-sm font-bold uppercase tracking-widest text-[#1B3B5F] mb-3">Cite this article</h2>
+            <p className="text-sm text-gray-700 break-words">{citation}</p>
+            <button type="button" onClick={() => copy(citation, 'Citation copied')} className="mt-3 text-sm font-bold text-[#E87722] underline">
+              Copy citation
+            </button>
+          </aside>
+
+          {related.length > 0 && (
+            <nav aria-labelledby="related-heading" className="mt-12">
+              <h2 id="related-heading" className="text-2xl font-bold text-[#1B3B5F] mb-6">Related reading</h2>
+              <ul className="grid gap-6 md:grid-cols-3">
+                {related.map((item) => (
+                  <li key={item.id}>
+                    <Link href={`/research/${item.id}`} className="block h-full bg-white rounded-2xl border border-gray-100 p-6 hover:border-[#E87722] transition-colors">
+                      <span className="block text-xs font-bold uppercase tracking-wider text-[#E87722]">{item.type}</span>
+                      <span className="block mt-2 font-bold text-[#1B3B5F]">{item.title}</span>
+                      <span className="block mt-2 text-xs text-gray-500">{item.author} · {item.date}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
 
           {/* Bottom Navigation */}
           <div className="mt-12 text-center">
