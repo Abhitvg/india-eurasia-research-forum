@@ -181,6 +181,11 @@ export default function Header() {
                       desc="Analytical articles on Eurasia"
                     />
                     <DropdownItem
+                      to="/brics-special-articles"
+                      title="BRICS Special Articles"
+                      desc="Dedicated BRICS research collection"
+                    />
+                    <DropdownItem
                       to="/digieurasia"
                       title="DigiEurasia"
                       desc="Community Photo Gallery"
@@ -327,6 +332,7 @@ export default function Header() {
                     <div className="pt-2 pb-1">
                       <div className="flex items-center gap-4 px-4 py-2 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Research</div>
                       <MobileNavLink to="/research" label="Publications" icon={<PenLine size={18} />} onClick={() => setIsMenuOpen(false)} />
+                      <MobileNavLink to="/brics-special-articles" label="BRICS Special Articles" icon={<Globe size={18} />} onClick={() => setIsMenuOpen(false)} />
                       <MobileNavLink to="/digieurasia" label="DigiEurasia" icon={<Camera size={18} />} onClick={() => setIsMenuOpen(false)} />
                     </div>
 
