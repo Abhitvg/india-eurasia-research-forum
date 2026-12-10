@@ -37,6 +37,23 @@ export async function POST(request: NextRequest) {
     if (!content || typeof content !== 'object' || Array.isArray(content) || !Array.isArray(content.publications)) {
       return NextResponse.json({ success: false, message: 'Invalid content structure.' }, { status: 400 });
     }
+    const ids = new Set<string>();
+    for (const publication of content.publications) {
+      if (!publication || typeof publication !== 'object') {
+        return NextResponse.json({ success: false, message: 'Invalid publication entry.' }, { status: 400 });
+      }
+      const required = ['id', 'title', 'type', 'date', 'author', 'description', 'image', 'content'];
+      if (required.some(key => typeof publication[key] !== 'string' || !publication[key].trim())) {
+        return NextResponse.json({ success: false, message: 'Every publication must have an ID, title, type, date, author, description, image, and article content.' }, { status: 400 });
+      }
+      if (!/^[a-z0-9][a-z0-9-]{1,119}$/.test(publication.id) || ids.has(publication.id)) {
+        return NextResponse.json({ success: false, message: 'Publication IDs must be unique lowercase URL slugs.' }, { status: 400 });
+      }
+      if (publication.title.length > 240 || publication.description.length > 2000 || publication.content.length > 500_000) {
+        return NextResponse.json({ success: false, message: 'Publication content exceeds an allowed field limit.' }, { status: 413 });
+      }
+      ids.add(publication.id);
+    }
 
     const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
     const current = await fetch(`${apiUrl}?ref=${BRANCH}`, { headers: githubHeaders(token), cache: 'no-store' });
