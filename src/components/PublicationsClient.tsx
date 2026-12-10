@@ -194,12 +194,6 @@ export default function PublicationsClient({ section = 'research' }: { section?:
           </div>
         )}
         
-        {/* Load More */}
-        <div className="mt-20 text-center">
-           <button className="inline-flex items-center justify-center px-10 py-5 bg-white border border-gray-200 text-[#1B3B5F] text-xs font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-[#E87722] hover:text-white hover:border-[#E87722] transition-all shadow-xl hover:shadow-[0_0_20px_rgba(232,119,34,0.3)] hover:-translate-y-1 group">
-              {section === 'brics' ? 'EXPLORE BRICS ARTICLES' : 'LOAD MORE INSIGHTS'} <ArrowRight size={18} className="ml-3 group-hover:translate-x-2 transition-transform" />
-           </button>
-        </div>
       </div>
     </div>
   );

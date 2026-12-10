@@ -1,127 +1,49 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
+import { randomUUID } from 'node:crypto';
+import { hasAdminSession, isSameOrigin, unauthorizedResponse } from '@/src/lib/adminAuth';
 
+export const runtime = 'nodejs';
+const OWNER = 'Abhitvg';
 const REPO = 'india-eurasia-research-forum';
 const BRANCH = 'main';
+const MAX_FILE_SIZE = 8 * 1024 * 1024;
 
-function getToken(): string | null {
-  const raw = process.env.GITHUB_TOKEN;
-  if (!raw) return null;
-  return raw.trim();
-}
-
-function friendlyGitHubError(status: number, body: string): string {
-  if (status === 401) return 'GitHub token is invalid or expired. Please generate a new Personal Access Token.';
-  if (status === 403) return 'GitHub token lacks write permission. Ensure "Contents: Read and write" scope.';
-  if (status === 404) return `Repository not found or token has no access.`;
-  if (status === 422) return 'GitHub rejected the file. It may already exist with a different SHA — try again.';
-  return `GitHub API error (${status}): ${body.substring(0, 200)}`;
+function validImage(buffer: Buffer, mime: string) {
+  if (mime === 'image/jpeg') return buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  if (mime === 'image/png') return buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  if (mime === 'image/webp') return buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
+  if (mime === 'image/avif') return buffer.toString('ascii', 4, 12).includes('ftypavif');
+  return false;
 }
 
 export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request)) return NextResponse.json({ success: false, message: 'Invalid request origin.' }, { status: 403 });
+  if (!hasAdminSession(request)) return unauthorizedResponse();
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (!token) return NextResponse.json({ success: false, message: 'GitHub integration is not configured.' }, { status: 503 });
+
   try {
-    const token = getToken();
     const formData = await request.formData();
-    const file = formData.get('file') as File | null;
+    const file = formData.get('file');
+    if (!(file instanceof File)) return NextResponse.json({ success: false, message: 'Missing image file.' }, { status: 400 });
+    if (file.size === 0 || file.size > MAX_FILE_SIZE) return NextResponse.json({ success: false, message: 'Image must be between 1 byte and 8 MB.' }, { status: 413 });
 
-    if (!file) {
-      return NextResponse.json(
-        { success: false, message: 'Missing file in request.' },
-        { status: 400 }
-      );
-    }
+    const extensions: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif' };
+    if (!extensions[file.type]) return NextResponse.json({ success: false, message: 'Only JPEG, PNG, WebP, and AVIF images are accepted.' }, { status: 415 });
+    const buffer = Buffer.from(await file.arrayBuffer());
+    if (!validImage(buffer, file.type)) return NextResponse.json({ success: false, message: 'File signature does not match the declared image format.' }, { status: 415 });
 
-    const filename = file.name;
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const base64Data = buffer.toString('base64');
-
-    if (!token) {
-      return NextResponse.json(
-        { success: false, message: 'Missing GITHUB_TOKEN environment variable.' },
-        { status: 500 }
-      );
-    }
-
-    // 1. Write file to local public/images/ directory so it's immediately available
-    try {
-      const localDir = path.join(process.cwd(), 'public', 'images');
-      if (!fs.existsSync(localDir)) {
-        fs.mkdirSync(localDir, { recursive: true });
-      }
-      const localPath = path.join(localDir, filename);
-      const localBuffer = Buffer.from(base64Data, 'base64');
-      fs.writeFileSync(localPath, localBuffer);
-      console.log(`Image written locally: ${localPath} (${localBuffer.length} bytes)`);
-    } catch (localErr: any) {
-      // Local write failure is non-fatal in production (read-only filesystem)
-      console.warn('Local file write failed (expected in production):', localErr.message);
-    }
-
-    // Resolve owner from the token itself
-    const userRes = await fetch('https://api.github.com/user', {
-      headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' },
-    });
-    if (!userRes.ok) {
-      throw new Error(friendlyGitHubError(userRes.status, await userRes.text()));
-    }
-    const user = await userRes.json();
-    const OWNER = user.login;
-
-    // 2. Commit to GitHub for persistence across deployments
-    const ghPath = `public/images/${filename}`;
-    const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${ghPath}`;
-
-    // Check if file already exists to get SHA (needed for updates)
-    let sha: string | undefined;
-    try {
-      const getRes = await fetch(`${apiUrl}?ref=${BRANCH}`, {
-        headers: {
-          'Authorization': `token ${token}`,
-          'Accept': 'application/vnd.github.v3+json',
-        },
-      });
-      if (getRes.ok) {
-        const existing = await getRes.json();
-        sha = existing.sha;
-      }
-    } catch {
-      // File doesn't exist, that's fine
-    }
-
-    const putRes = await fetch(apiUrl, {
+    const filename = `${randomUUID()}.${extensions[file.type]}`;
+    const githubPath = `public/images/${filename}`;
+    const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${githubPath}`, {
       method: 'PUT',
-      headers: {
-        'Authorization': `token ${token}`,
-        'Accept': 'application/vnd.github.v3+json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        message: `Upload image ${filename} via CMS`,
-        content: base64Data,
-        ...(sha ? { sha } : {}),
-        branch: BRANCH,
-      }),
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: `Upload editorial image ${filename}`, content: buffer.toString('base64'), branch: BRANCH }),
     });
-
-    if (!putRes.ok) {
-      const errorText = await putRes.text();
-      console.error('GitHub API Error:', putRes.status, errorText);
-      throw new Error(friendlyGitHubError(putRes.status, errorText));
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: 'Image uploaded successfully!',
-      url: `/images/${filename}`,
-    });
-  } catch (err: any) {
-    console.error('Upload API Error:', err);
-    return NextResponse.json(
-      { success: false, message: err.message || 'Unknown upload error' },
-      { status: 500 }
-    );
+    if (!response.ok) return NextResponse.json({ success: false, message: 'GitHub rejected the image upload.' }, { status: 502 });
+    return NextResponse.json({ success: true, message: 'Image uploaded successfully.', url: `/images/${filename}` });
+  } catch (error) {
+    console.error('CMS image upload failed:', error);
+    return NextResponse.json({ success: false, message: 'Unable to upload image.' }, { status: 400 });
   }
 }
-

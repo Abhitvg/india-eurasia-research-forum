@@ -21,11 +21,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'India Eurasia Research Forum (IERF)',
     description: 'Connecting India and Eurasia through research, dialogue, and collaborative engagement.',
-    url: 'https://indiaeurasia.org',
+    url: 'https://www.indiaeurasia.org',
     siteName: 'India Eurasia Research Forum (IERF)',
     images: [
       {
-        url: 'https://indiaeurasia.org/og-image.webp',
+        url: 'https://www.indiaeurasia.org/og-image.webp',
         width: 1200,
         height: 630,
         alt: 'India Eurasia Research Forum logo and branding',
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'India Eurasia Research Forum (IERF)',
     description: 'Connecting India and Eurasia through research, dialogue, and collaborative engagement.',
-    images: ['https://indiaeurasia.org/og-image.webp'],
+    images: ['https://www.indiaeurasia.org/og-image.webp'],
   },
 };
 

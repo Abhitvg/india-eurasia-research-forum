@@ -16,7 +16,7 @@ interface SEOHeadProps {
   };
 }
 
-const BASE_URL = 'https://indiaeurasia.org';
+const BASE_URL = 'https://www.indiaeurasia.org';
 const DEFAULT_IMAGE = `${BASE_URL}/ierf_normal.png`;
 const SITE_NAME = 'India Eurasia Research Forum (IERF)';
 

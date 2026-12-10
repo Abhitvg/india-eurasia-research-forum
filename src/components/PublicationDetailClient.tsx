@@ -8,12 +8,15 @@ import { motion, useScroll, useSpring } from 'motion/react';
 import { Calendar, User, ArrowLeft, Download, Share2, Printer, Clock, BookOpen, ExternalLink } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 import { defaultContent } from '../data/siteContent';
+import { sanitizeEditorialHtml } from '../lib/sanitizeEditorialHtml';
 
 
 export default function PublicationDetailClient() {
   const { content } = useContent();
   const { id } = useParams<{ id: string }>();
   const [readingTime, setReadingTime] = useState(0);
+  const [safeArticleHtml, setSafeArticleHtml] = useState('');
+  const [safeAuthorBio, setSafeAuthorBio] = useState('');
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -30,6 +33,11 @@ export default function PublicationDetailClient() {
   const bio = publication?.authorBio || defaultPub?.authorBio;
   const authorImg = publication?.authorImage || defaultPub?.authorImage;
   const hasPdf = !!publication?.pdf;
+
+  useEffect(() => {
+    setSafeArticleHtml(sanitizeEditorialHtml(publication?.content || ''));
+    setSafeAuthorBio(sanitizeEditorialHtml(bio || ''));
+  }, [publication?.content, bio]);
 
   useEffect(() => {
     if (publication?.content) {
@@ -196,7 +204,7 @@ export default function PublicationDetailClient() {
               {/* Main Text Content */}
               <div 
                 className="prose prose-lg prose-slate max-w-none text-gray-800 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: publication.content }}
+                dangerouslySetInnerHTML={{ __html: safeArticleHtml }}
               />
 
               {/* PDF Viewer Section — for publications with a PDF */}
@@ -268,7 +276,7 @@ export default function PublicationDetailClient() {
                       {bio && (
                         <p 
                           className="text-gray-500 text-sm italic leading-relaxed text-left"
-                          dangerouslySetInnerHTML={{ __html: bio }}
+                          dangerouslySetInnerHTML={{ __html: safeAuthorBio }}
                         />
                       )}
                    </div>

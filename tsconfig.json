@@ -22,9 +22,6 @@
     },
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": [
-      "vite/client"
-    ],
     "strict": false,
     "incremental": true,
     "esModuleInterop": true,

@@ -7,8 +7,6 @@ import { Save, Download, Upload, RotateCcw, Lock, Eye, Plus, Trash2, ChevronDown
 import { DefaultEditor } from 'react-simple-wysiwyg';
 
 
-const ADMIN_PASSWORD = '65002 u171749519@145.223.17.93';
-
 // ─── Image compression utility ─────────────────────────────────────────────
 
 async function compressImage(file: File, maxWidth = 1920, quality = 0.82): Promise<Blob> {
@@ -485,6 +483,13 @@ export default function Admin() {
 
   useEffect(() => { setDraft(content); }, [content]);
 
+  useEffect(() => {
+    fetch('/api/admin/session', { credentials: 'same-origin', cache: 'no-store' })
+      .then(response => response.json())
+      .then(data => setAuthenticated(Boolean(data.authenticated)))
+      .catch(() => setAuthenticated(false));
+  }, []);
+
   // Track unsaved changes
   useEffect(() => {
     const isDirty = JSON.stringify(draft) !== JSON.stringify(content);
@@ -503,17 +508,31 @@ export default function Admin() {
     return () => window.removeEventListener('beforeunload', handler);
   }, [hasUnsavedChanges]);
 
-  const handleLogin = () => {
-    if (password === ADMIN_PASSWORD) {
+  const handleLogin = async () => {
+    setError('');
+    try {
+      const response = await fetch('/api/admin/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ password }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || 'Login failed');
       setAuthenticated(true);
-      setError('');
-    } else {
-      setError('Incorrect password');
+      setPassword('');
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to authenticate');
     }
   };
 
+  const handleLogout = async () => {
+    await fetch('/api/admin/session', { method: 'DELETE', credentials: 'same-origin' }).catch(() => undefined);
+    setAuthenticated(false);
+    setPassword('');
+  };
+
   const handleSave = async () => {
-    updateContent(draft);
     setIsSaving(true);
     setDeployStatus('idle');
     try {
@@ -757,7 +776,7 @@ export default function Admin() {
           <div>
             <div className="mb-6">
               <h2 className="text-xl font-black text-white mb-2">BRICS Special Articles</h2>
-              <p className="text-white/50 text-sm">Manage articles displayed in the dedicated BRICS section. These entries also remain part of the main research archive.</p>
+              <p className="text-white/50 text-sm">Manage articles displayed exclusively in the dedicated BRICS collection.</p>
             </div>
             {bricsPublications.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
@@ -973,6 +992,9 @@ export default function Admin() {
               )}
             </div>
 
+            <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-xs leading-relaxed text-amber-200/80">
+              This panel only contains legacy inquiries saved in this browser. New contact messages are delivered to the configured IERF inbox, and newsletter subscribers are managed in the configured Resend audience. This is not a shared CRM or central inquiry database.
+            </div>
             <div className="grid grid-cols-1 gap-6">
               <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
                 <h3 className="text-sm font-black text-[#E87722] uppercase tracking-widest mb-6 flex items-center gap-2">
@@ -1109,7 +1131,7 @@ export default function Admin() {
           ))}
         </nav>
         <div className="p-4 border-t border-white/5 space-y-2">
-          <button onClick={() => { setAuthenticated(false); setPassword(''); }} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-white/30 hover:text-white text-xs font-bold rounded-lg hover:bg-white/5 transition-all">
+          <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-white/30 hover:text-white text-xs font-bold rounded-lg hover:bg-white/5 transition-all">
             <Lock size={14} /> Logout
           </button>
         </div>

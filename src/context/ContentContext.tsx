@@ -3,8 +3,6 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { SiteContent, defaultContent } from '../data/siteContent';
 
-const STORAGE_KEY = 'ierf_site_content_v3';
-
 interface SaveToGitHubResult {
   success: boolean;
   message: string;
@@ -44,35 +42,16 @@ function deepMerge(defaults: any, saved: any): any {
 }
 
 export function ContentProvider({ children }: { children: ReactNode }) {
-  // Initialize with perfectly SSR'd JSON content.
-  // Use localStorage as an optimistic UI cache so the user sees changes immediately after saving
-  // while waiting for Vercel to rebuild.
-  const [content, setContent] = useState<SiteContent>(() => {
-    try {
-      const saved = (typeof window !== 'undefined' ? localStorage.getItem.bind(localStorage) : () => null)(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return deepMerge(defaultContent, parsed);
-      }
-    } catch (e) {
-      console.warn('Failed to load saved content:', e);
-    }
-    return defaultContent;
-  });
+  // The repository-backed JSON is the sole initial source of truth on both server and browser.
+  const [content, setContent] = useState<SiteContent>(defaultContent);
 
   const [loading, setLoading] = useState(false);
 
   const updateContent = (newContent: SiteContent) => {
     setContent(newContent);
-    try {
-      (typeof window !== 'undefined' ? localStorage.setItem.bind(localStorage) : () => {})(STORAGE_KEY, JSON.stringify(newContent));
-    } catch (e) {
-      console.warn('Failed to save content:', e);
-    }
   };
 
   const resetToDefaults = () => {
-    (typeof window !== 'undefined' ? localStorage.removeItem.bind(localStorage) : () => {})(STORAGE_KEY);
     setContent(defaultContent);
   };
 
@@ -91,11 +70,6 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       const parsed = JSON.parse(json);
       const merged = deepMerge(defaultContent, parsed);
       setContent(merged);
-      try {
-        (typeof window !== 'undefined' ? localStorage.setItem.bind(localStorage) : () => {})(STORAGE_KEY, JSON.stringify(merged));
-      } catch (e) {
-        console.warn('Failed to save content:', e);
-      }
       return true;
     } catch (e) {
       console.error('Failed to import content:', e);
