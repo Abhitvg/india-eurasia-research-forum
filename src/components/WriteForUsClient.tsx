@@ -3,14 +3,13 @@
 import { Mail, Edit3, BookOpen, Globe2, FileText, CheckCircle2, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import SubHero from '../components/SubHero';
-import { useContent } from '../context/ContentContext';
+import type { SiteContent } from '../data/siteContent';
 
 
-export default function WriteForUsClient() {
-  const { content } = useContent();
-  const c = content?.writeForUs || ({} as any);
+export default function WriteForUsClient({ writeForUs }: { writeForUs: SiteContent['writeForUs'] }) {
+  const c = writeForUs;
 
-  const categoryIcons = [<BookOpen size={32} />, <FileText size={32} />, <Globe2 size={32} />];
+  const categoryIcons = [<BookOpen key="1" size={32} />, <FileText key="2" size={32} />, <Globe2 key="3" size={32} />];
   const categoryColors = ['bg-blue-500', 'bg-[#E87722]', 'bg-purple-500'];
 
   return (

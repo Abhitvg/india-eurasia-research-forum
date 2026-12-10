@@ -1,10 +1,13 @@
 import AboutClient from '@/src/components/AboutClient';
+import { defaultContent } from '@/src/data/siteContent';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'About Us | IERF',
-  description: "Learn about IERF's mission to bridge India and Eurasia through academic research, strategic dialogue, and collaborative engagement across civilizational, economic, and security domains.",
-};
+export const metadata = pageMetadata(
+  '/about',
+  'About Us | IERF',
+  "IERF's mission: bridging India and Eurasia through research, strategic dialogue and collaboration across civilisational, economic and security themes.",
+);
 
 export default function About() {
-  return <AboutClient />;
+  return <AboutClient about={defaultContent.about} />;
 }

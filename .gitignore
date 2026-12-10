@@ -30,3 +30,4 @@ src/*.json
 .firebase/
 .next/
 
+*.tsbuildinfo

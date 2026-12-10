@@ -1,56 +1,25 @@
 "use client";
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useParams } from 'next/navigation';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { Calendar, User, ArrowLeft, Download, Share2, Printer, Clock, BookOpen, ExternalLink } from 'lucide-react';
-import { useContent } from '../context/ContentContext';
-import { defaultContent } from '../data/siteContent';
+import type { PublicationData } from '../data/siteContent';
 
 
-export default function PublicationDetailClient() {
-  const { content } = useContent();
-  const { id } = useParams<{ id: string }>();
-  const [readingTime, setReadingTime] = useState(0);
-
+export default function PublicationDetailClient({ publication }: { publication: PublicationData }) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 30,
     restDelta: 0.001
   });
-  
-  // Get publication from current state
-  const publication = content.publications.find(p => p.id === id);
-  
-  // Robust data fallback
-  const defaultPub = defaultContent.publications.find(p => p.id === id);
-  const bio = publication?.authorBio || defaultPub?.authorBio;
-  const authorImg = publication?.authorImage || defaultPub?.authorImage;
-  const hasPdf = !!publication?.pdf;
 
-  useEffect(() => {
-    if (publication?.content) {
-      const words = publication.content.replace(/<[^>]*>?/gm, '').split(/\s+/).length;
-      const time = Math.ceil(words / 200); // Average 200 wpm
-      setReadingTime(time);
-    }
-  }, [publication]);
-
-  if (!publication) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">Publication Not Found</h2>
-          <Link href="/research" className="text-[#1B3B5F] hover:text-[#E87722] font-semibold flex items-center justify-center">
-            <ArrowLeft size={18} className="mr-2" /> Back to Publications
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const bio = publication.authorBio;
+  const authorImg = publication.authorImage;
+  const hasPdf = !!publication.pdf;
+  // Average 200 words a minute.
+  const readingTime = Math.max(1, Math.ceil(publication.content.replace(/<[^>]*>?/gm, ' ').split(/\s+/).filter(Boolean).length / 200));
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F4F6F8]">
@@ -195,7 +164,7 @@ export default function PublicationDetailClient() {
 
               {/* Main Text Content */}
               <div 
-                className="prose prose-lg prose-slate max-w-none text-gray-800 leading-relaxed"
+                className="article-body prose prose-lg prose-slate max-w-none text-gray-800 leading-relaxed"
                 dangerouslySetInnerHTML={{ __html: publication.content }}
               />
 

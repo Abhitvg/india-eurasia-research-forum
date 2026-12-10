@@ -1,10 +1,13 @@
 import EventsClient from '@/src/components/EventsClient';
+import { defaultContent } from '@/src/data/siteContent';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Initiatives | IERF',
-  description: 'Explore the initiatives, dialogues, and expert talks hosted by the India Eurasia Research Forum.',
-};
+export const metadata = pageMetadata(
+  '/events',
+  'Initiatives | IERF',
+  "Initiatives, dialogues and expert talks hosted by the India Eurasia Research Forum.",
+);
 
 export default function Events() {
-  return <EventsClient />;
+  return <EventsClient events={defaultContent.events} />;
 }

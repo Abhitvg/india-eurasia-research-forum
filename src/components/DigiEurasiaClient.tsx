@@ -3,7 +3,7 @@
 import { Camera, Mail, ArrowRight, MapPin } from 'lucide-react';
 import { motion } from 'motion/react';
 import SubHero from '../components/SubHero';
-import { useContent } from '../context/ContentContext';
+import type { SiteContent } from '../data/siteContent';
 
 
 const galleryImages = [
@@ -29,9 +29,8 @@ const galleryImages = [
   }
 ];
 
-export default function DigiEurasiaClient() {
-  const { content } = useContent();
-  const c = content.digieurasia;
+export default function DigiEurasiaClient({ digieurasia }: { digieurasia: SiteContent['digieurasia'] }) {
+  const c = digieurasia;
   return (
     <div className="flex flex-col min-h-screen bg-[#F8FAFC]">
       

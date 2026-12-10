@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence, Variants } from 'motion/react';
 import { Linkedin, ChevronDown } from 'lucide-react';
 import SubHero from '../components/SubHero';
-import { useContent } from '../context/ContentContext';
+import type { SiteContent } from '../data/siteContent';
 import { PersonData } from '../data/siteContent';
 
 
@@ -131,12 +131,11 @@ function ProfileCard({ person, large = false }: { person: PersonData; large?: bo
   );
 }
 
-export default function TeamClient() {
-  const { content } = useContent();
-  const leadershipData = content.team.leadership;
-  const technicalTeamData = content.team.technicalTeam;
-  const advisorData = content.team.advisor;
-  const scholarlyNetworkData = content.team.scholarlyNetwork;
+export default function TeamClient({ team }: { team: SiteContent['team'] }) {
+  const leadershipData = team.leadership;
+  const technicalTeamData = team.technicalTeam;
+  const advisorData = team.advisor;
+  const scholarlyNetworkData = team.scholarlyNetwork;
   return (
     <div className="flex flex-col min-h-screen bg-[#F8FAFC]">
       

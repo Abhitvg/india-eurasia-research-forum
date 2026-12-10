@@ -3,13 +3,12 @@
 import { motion } from 'motion/react';
 import { Calendar, Quote, ArrowRight } from 'lucide-react';
 import SubHero from '../components/SubHero';
-import { useContent } from '../context/ContentContext';
+import type { SiteContent } from '../data/siteContent';
 import React from 'react';
 
 
-export default function VolgaToGangaClient() {
-  const { content } = useContent();
-  const c = content.volgaToGanga;
+export default function VolgaToGangaClient({ volgaToGanga }: { volgaToGanga: SiteContent['volgaToGanga'] }) {
+  const c = volgaToGanga;
   return (
     <div className="flex flex-col min-h-screen bg-[#F8FAFC]">
       

@@ -3,12 +3,11 @@
 import { Calendar, MapPin, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import Link from 'next/link';
-import { useContent } from '../context/ContentContext';
+import type { SiteContent } from '../data/siteContent';
 
 
-export default function EventsClient() {
-  const { content } = useContent();
-  const events = content.events.items;
+export default function EventsClient({ events }: { events: SiteContent['events'] }) {
+  const items = events.items;
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F4F6F8]">
@@ -35,7 +34,7 @@ export default function EventsClient() {
             transition={{ delay: 0.2 }}
             className="text-xl text-gray-300 max-w-2xl mx-auto font-light"
           >
-            {content.events.subtitle}
+            {events.subtitle}
           </motion.p>
         </div>
       </section>
@@ -44,7 +43,7 @@ export default function EventsClient() {
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {events.map((event, index) => (
+            {items.map((event, index) => (
               <motion.div 
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
@@ -77,12 +76,14 @@ export default function EventsClient() {
                   {event.description}
                 </p>
                 
+                {event.link && event.link !== '#' && (
                 <Link 
                   href={event.link} 
                   className="inline-flex items-center font-black text-sm uppercase tracking-widest text-[#1B3B5F] hover:text-[#E87722] transition-colors mt-auto group/link"
                 >
                   {event.featured ? 'Explore Platform' : 'View Details'} <ArrowRight size={18} className="ml-2 group-hover/link:translate-x-1 transition-transform" />
                 </Link>
+                )}
               </motion.div>
             ))}
           </div>

@@ -8,7 +8,7 @@ export default function MainWrapper({ children }: { children: React.ReactNode })
   const isHomePage = pathname === '/';
 
   return (
-    <main className={`flex-grow flex flex-col relative min-h-[60vh] ${isAdmin || isHomePage ? '' : 'mt-20'}`}>
+    <main id="main" className={`flex-grow flex flex-col relative min-h-[60vh] ${isAdmin || isHomePage ? '' : 'mt-20'}`}>
       {children}
     </main>
   );
