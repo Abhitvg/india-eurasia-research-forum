@@ -5,7 +5,7 @@ import { absoluteUrl } from '@/lib/seo';
 
 const pages = [
   '/', '/about', '/research', '/brics-special-articles', '/digieurasia', '/events',
-  '/events/volga-to-ganga', '/events/ierf-talks', '/our-people', '/write-for-us', '/contact',
+  '/events/volga-to-ganga', '/events/ierf-talks', '/our-people', '/write-for-us', '/contact', '/privacy',
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -6,8 +6,13 @@ import Link from 'next/link';
 import type { SiteContent } from '../data/siteContent';
 
 
-export default function EventsClient({ events }: { events: SiteContent['events'] }) {
-  const items = events.items;
+type EventItem = SiteContent['events']['items'][number];
+
+export default function EventsClient({ subtitle, current, past }: { subtitle: string; current: EventItem[]; past: EventItem[] }) {
+  const groups = [
+    { heading: 'Current and upcoming', items: current },
+    { heading: 'Past events', items: past },
+  ].filter((group) => group.items.length > 0);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F4F6F8]">
@@ -34,14 +39,17 @@ export default function EventsClient({ events }: { events: SiteContent['events']
             transition={{ delay: 0.2 }}
             className="text-xl text-gray-300 max-w-2xl mx-auto font-light"
           >
-            {events.subtitle}
+            {subtitle}
           </motion.p>
         </div>
       </section>
 
       {/* Main Content */}
       <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+          {groups.map(({ heading, items }) => (
+          <div key={heading}>
+          <h2 className="text-2xl font-bold text-[#1B3B5F] mb-8">{heading}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {items.map((event, index) => (
               <motion.div 
@@ -87,6 +95,8 @@ export default function EventsClient({ events }: { events: SiteContent['events']
               </motion.div>
             ))}
           </div>
+          </div>
+          ))}
         </div>
       </section>
     </div>
