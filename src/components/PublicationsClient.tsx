@@ -10,13 +10,13 @@ import { useContent } from '../context/ContentContext';
 import ScrollReveal from '../components/ScrollReveal';
 
 
-export default function PublicationsClient() {
+export default function PublicationsClient({ section = 'research' }: { section?: 'research' | 'brics' }) {
   const { content } = useContent();
   const searchParams = useSearchParams();
   const router = useRouter();
   const c = content?.publications || ({} as any);
   const pubs = content?.publications || [];
-  const categories = ['All', 'Perspectives', 'Commentary', 'Stories from Eurasia', 'Research Notes'];
+  const categories = section === 'brics' ? ['All'] : ['All', 'Perspectives', 'Commentary', 'Stories from Eurasia', 'Research Notes'];
   
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
@@ -26,6 +26,9 @@ export default function PublicationsClient() {
   // but for now let's just add it to the filter logic
   
   const filteredPubs = pubs.filter(pub => {
+    const isBricsArticle = pub.type.trim().toLowerCase() === 'brics special articles';
+    if (section === 'brics' && !isBricsArticle) return false;
+    if (section === 'research' && isBricsArticle) return false;
     // Category Filter
     const pubType = pub.type.toLowerCase();
     const activeLower = activeCategory.toLowerCase();
@@ -53,16 +56,18 @@ export default function PublicationsClient() {
   });
 
   const clearRegionFilter = () => {
-    router.replace('/research');
+    router.replace(section === 'brics' ? '/brics-special-articles' : '/research');
   };
   
   return (
     <div className="flex flex-col min-h-screen bg-[#F8FAFC] pb-24 overflow-x-hidden">
       
-      <SubHero 
-        title="Research and Analysis" 
-        subtitle="Insights and analysis from our research network on the shifting dynamics of India-Eurasia relations."
-        breadcrumb={[{ label: 'Research and Analysis' }]}
+      <SubHero
+        title={section === 'brics' ? 'BRICS Special Articles' : 'Research and Analysis'}
+        subtitle={section === 'brics'
+          ? 'Dedicated research and analysis on BRICS cooperation, global governance, and the evolving role of emerging economies.'
+          : 'Insights and analysis from our research network on the shifting dynamics of India-Eurasia relations.'}
+        breadcrumb={[{ label: section === 'brics' ? 'BRICS Special Articles' : 'Research and Analysis' }]}
       />
 
       {/* Main Content */}
@@ -92,7 +97,7 @@ export default function PublicationsClient() {
               type="text" 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search research papers, notes, and analysis..." 
+              placeholder={section === 'brics' ? "Search BRICS articles, authors, and topics..." : "Search research papers, notes, and analysis..."} 
               className="w-full pl-16 pr-6 py-5 bg-white rounded-2xl outline-none focus:ring-4 focus:ring-[#E87722]/10 transition-all border border-gray-100 focus:border-[#E87722]/40 text-lg font-medium shadow-sm hover:shadow-md hover:border-[#E87722]/20"
             />
           </div>
@@ -116,9 +121,9 @@ export default function PublicationsClient() {
             <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-inner">
                <Search className="text-gray-200" size={40} />
             </div>
-            <h3 className="text-3xl font-black text-[#1B3B5F] mb-4">No results found</h3>
+            <h3 className="text-3xl font-black text-[#1B3B5F] mb-4">{section === 'brics' ? 'No BRICS articles found' : 'No results found'}</h3>
             <p className="text-gray-500 font-medium text-lg max-w-md mx-auto mb-10">
-              We couldn't find any research matching your criteria. Try adjusting your filters or search terms.
+              {section === 'brics' ? 'There are no BRICS articles matching your search yet. Try another keyword or check back soon.' : "We couldn't find any research matching your criteria. Try adjusting your filters or search terms."}
             </p>
             <button 
               onClick={() => {
@@ -192,7 +197,7 @@ export default function PublicationsClient() {
         {/* Load More */}
         <div className="mt-20 text-center">
            <button className="inline-flex items-center justify-center px-10 py-5 bg-white border border-gray-200 text-[#1B3B5F] text-xs font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-[#E87722] hover:text-white hover:border-[#E87722] transition-all shadow-xl hover:shadow-[0_0_20px_rgba(232,119,34,0.3)] hover:-translate-y-1 group">
-              LOAD MORE INSIGHTS <ArrowRight size={18} className="ml-3 group-hover:translate-x-2 transition-transform" />
+              {section === 'brics' ? 'EXPLORE BRICS ARTICLES' : 'LOAD MORE INSIGHTS'} <ArrowRight size={18} className="ml-3 group-hover:translate-x-2 transition-transform" />
            </button>
         </div>
       </div>

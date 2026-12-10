@@ -372,7 +372,7 @@ const PublicationEditor: React.FC<{ pub: PublicationData; onChange: (p: Publicat
         <div className="px-4 pb-4 border-t border-white/5">
           <TextField label="ID (URL slug)" value={pub.id} onChange={v => onChange({ ...pub, id: v })} />
           <TextField label="Title" value={pub.title} onChange={v => onChange({ ...pub, title: v })} />
-          <TextField label="Type (e.g. Perspectives, Commentary)" value={pub.type} onChange={v => onChange({ ...pub, type: v })} />
+          <TextField label="Type / Section" value={pub.type} onChange={v => onChange({ ...pub, type: v })} />
           <TextField label="Date" value={pub.date} onChange={v => onChange({ ...pub, date: v })} />
           <TextField label="Author" value={pub.author} onChange={v => onChange({ ...pub, author: v })} />
           <ImageField label="Author Image" value={pub.authorImage || ''} onChange={v => onChange({ ...pub, authorImage: v })} />
@@ -442,6 +442,7 @@ const tabs = [
   { id: 'about', label: 'About', icon: Info },
   { id: 'team', label: 'Team', icon: Users },
   { id: 'publications', label: 'Publications', icon: BookOpen },
+  { id: 'brics', label: 'BRICS Special Articles', icon: Globe },
   { id: 'events', label: 'Events', icon: Calendar },
   { id: 'writeforus', label: 'Write For Us', icon: PenLine },
   { id: 'contact', label: 'Contact', icon: Mail },
@@ -747,6 +748,59 @@ export default function Admin() {
             </button>
           </div>
         );
+      case 'brics': {
+        const bricsPublications = draft.publications
+          .map((publication, index) => ({ publication, index }))
+          .filter(({ publication }) => publication.type.trim().toLowerCase() === 'brics special articles');
+
+        return (
+          <div>
+            <div className="mb-6">
+              <h2 className="text-xl font-black text-white mb-2">BRICS Special Articles</h2>
+              <p className="text-white/50 text-sm">Manage articles displayed in the dedicated BRICS section. These entries also remain part of the main research archive.</p>
+            </div>
+            {bricsPublications.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
+                <BookOpen size={28} className="mx-auto mb-3 text-white/30" />
+                <p className="text-white font-bold mb-1">No BRICS articles yet</p>
+                <p className="text-white/45 text-sm">Add the first article to start building this collection.</p>
+              </div>
+            ) : bricsPublications.map(({ publication, index }) => (
+              <PublicationEditor
+                key={publication.id || index}
+                pub={publication}
+                onChange={updated => {
+                  const next = [...draft.publications];
+                  next[index] = { ...updated, type: 'BRICS Special Articles' };
+                  setDraft(prev => ({ ...prev, publications: next }));
+                }}
+                onRemove={() => setDraft(prev => ({
+                  ...prev,
+                  publications: prev.publications.filter((_, itemIndex) => itemIndex !== index),
+                }))}
+              />
+            ))}
+            <button
+              onClick={() => setDraft(prev => ({
+                ...prev,
+                publications: [...prev.publications, {
+                  id: '',
+                  title: '',
+                  type: 'BRICS Special Articles',
+                  date: '',
+                  author: '',
+                  description: '',
+                  image: '',
+                  content: '',
+                }],
+              }))}
+              className="flex items-center gap-2 text-[#E87722] text-xs font-bold hover:text-orange-400 mt-4 transition-colors"
+            >
+              <Plus size={14} /> Add BRICS Article
+            </button>
+          </div>
+        );
+      }
       case 'events':
         return (
           <div>

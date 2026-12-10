@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '',
     '/about',
     '/research',
+    '/brics-special-articles',
     '/digieurasia',
     '/events/volga-to-ganga',
     '/events/ierf-talks',
