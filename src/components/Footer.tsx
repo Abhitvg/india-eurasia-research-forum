@@ -23,7 +23,7 @@ export default function Footer() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, website: (e.currentTarget.elements.namedItem('website') as HTMLInputElement | null)?.value || '' }),
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message || 'Subscription could not be completed.');
