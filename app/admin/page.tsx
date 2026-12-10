@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useContent } from '@/src/context/ContentContext';
 import { SiteContent, PersonData, PublicationData, EventData, GalleryImageData, ContactInfoData, PillarData, CategoryData } from '@/src/data/siteContent';
-import { Save, Download, Upload, RotateCcw, Lock, Eye, Plus, Trash2, ChevronDown, ChevronRight, Home, Info, Users, BookOpen, Calendar, PenLine, Mail, MessageSquare, Camera, Mic, LayoutDashboard, X, Search, Send, Menu, AlertTriangle } from 'lucide-react';
+import { Save, Download, Upload, RotateCcw, Lock, Eye, Plus, Trash2, ChevronDown, ChevronRight, Home, Info, Users, BookOpen, Globe, Calendar, PenLine, Mail, MessageSquare, Camera, Mic, LayoutDashboard, X, Search, Send, Menu, AlertTriangle } from 'lucide-react';
 import { DefaultEditor } from 'react-simple-wysiwyg';
 
 
