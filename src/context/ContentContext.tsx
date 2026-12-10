@@ -47,18 +47,8 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   // Initialize with perfectly SSR'd JSON content.
   // Use localStorage as an optimistic UI cache so the user sees changes immediately after saving
   // while waiting for Vercel to rebuild.
-  const [content, setContent] = useState<SiteContent>(() => {
-    try {
-      const saved = (typeof window !== 'undefined' ? localStorage.getItem.bind(localStorage) : () => null)(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return deepMerge(defaultContent, parsed);
-      }
-    } catch (e) {
-      console.warn('Failed to load saved content:', e);
-    }
-    return defaultContent;
-  });
+  // Keep the initial render deterministic between server and browser. Local storage is not a source of truth.
+  const [content, setContent] = useState<SiteContent>(defaultContent);
 
   const [loading, setLoading] = useState(false);
 
