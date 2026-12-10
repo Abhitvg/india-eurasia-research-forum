@@ -776,7 +776,7 @@ export default function Admin() {
           <div>
             <div className="mb-6">
               <h2 className="text-xl font-black text-white mb-2">BRICS Special Articles</h2>
-              <p className="text-white/50 text-sm">Manage articles displayed in the dedicated BRICS section. These entries also remain part of the main research archive.</p>
+              <p className="text-white/50 text-sm">Manage articles displayed exclusively in the dedicated BRICS collection.</p>
             </div>
             {bricsPublications.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
