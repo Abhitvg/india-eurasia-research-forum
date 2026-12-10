@@ -992,6 +992,9 @@ export default function Admin() {
               )}
             </div>
 
+            <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-xs leading-relaxed text-amber-200/80">
+              This panel only contains legacy inquiries saved in this browser. New contact messages are delivered to the configured IERF inbox, and newsletter subscribers are managed in the configured Resend audience. This is not a shared CRM or central inquiry database.
+            </div>
             <div className="grid grid-cols-1 gap-6">
               <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
                 <h3 className="text-sm font-black text-[#E87722] uppercase tracking-widest mb-6 flex items-center gap-2">
