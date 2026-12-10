@@ -153,8 +153,8 @@ export default function Footer() {
                     )}
                   </button>
                 </form>
-                {status === 'error' && <p role="alert" className="mt-2 text-xs text-red-200">{errorMessage}</p>}
               )}
+              {status === 'error' && <p role="alert" className="mt-2 text-xs text-red-200">{errorMessage}</p>}
             </div>
           </div>
         </div>
