@@ -19,25 +19,27 @@ export default function ContactClient() {
     subject: '',
     message: ''
   });
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('submitting');
-
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    const newInquiry = {
-      type: 'contact',
-      data: formData,
-      date: new Date().toISOString()
-    };
-
-    const existing = JSON.parse(localStorage.getItem('ierf_inquiries') || '[]');
-    localStorage.setItem('ierf_inquiries', JSON.stringify([...existing, newInquiry]));
-
-    setStatus('success');
+    setErrorMessage('');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(formData),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || 'Message could not be sent.');
+      setStatus('success');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Message could not be sent. Please email connect@indiaeurasia.org.');
+      setStatus('error');
+    }
   };
 
   const resetForm = () => {
@@ -139,6 +141,8 @@ export default function ContactClient() {
                      </h3>
                      
                      <form className="space-y-8" onSubmit={handleSubmit}>
+                       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+                       {status === 'error' && <p role="alert" className="text-sm font-semibold text-red-600">{errorMessage}</p>}
                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                          <div className="space-y-3">
                            <label htmlFor="name" className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em] ml-1">Full Name</label>
