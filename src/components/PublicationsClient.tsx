@@ -56,7 +56,7 @@ export default function PublicationsClient({ section = 'research' }: { section?:
   });
 
   const clearRegionFilter = () => {
-    router.replace('/research');
+    router.replace(section === 'brics' ? '/brics-special-articles' : '/research');
   };
   
   return (
