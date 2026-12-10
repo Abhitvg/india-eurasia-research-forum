@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @source "../app";
 @source "../src";
+:root {
+  --font-playfair: Georgia, 'Times New Roman', serif;
+  --font-outfit: Arial, Helvetica, sans-serif;
+}
+
 @theme {
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-playfair), ui-serif, Georgia, serif;
