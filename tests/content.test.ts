@@ -23,6 +23,7 @@ test('saves that would break the site are rejected', () => {
   assert.ok(broken((c) => (c.publications[0].id = c.publications[1].id)).length);
   assert.ok(broken((c) => (c.publications[0].id = '../x')).length);
   assert.ok(broken((c) => (c.settings.socials.x = 'javascript:alert(1)')).length);
+  assert.ok(broken((c) => (c.publications[0].image = 'https://example.com/a.jpg')).length);
 });
 
 test('two editors changing different things are both kept', () => {

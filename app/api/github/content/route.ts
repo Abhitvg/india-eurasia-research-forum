@@ -30,21 +30,28 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// New articles get an ID from their title; changed article HTML is cleaned.
-function prepare(content: any, published: any) {
+// New articles get an ID from their title. This runs before merging, which matches articles by ID.
+function assignIds(content: any) {
+  if (!Array.isArray(content?.publications)) return content;
+  const taken = new Set<string>(content.publications.map((p: any) => p?.id).filter(Boolean));
+  const publications = content.publications.map((publication: any) => {
+    if (!publication || publication.id || typeof publication.title !== 'string') return publication;
+    const base = slugify(publication.title);
+    let id = base;
+    for (let n = 2; id && taken.has(id); n++) id = `${base}-${n}`;
+    taken.add(id);
+    return { ...publication, id };
+  });
+  return { ...content, publications };
+}
+
+// Only HTML that was edited is cleaned, so saving never rewrites untouched articles.
+function cleanChanged(content: any, published: any) {
   if (!Array.isArray(content?.publications)) return content;
   const before = new Map<string, any>(published.publications.map((p: any) => [p.id, p]));
-  const taken = new Set<string>(content.publications.map((p: any) => p?.id).filter(Boolean));
   const publications = content.publications.map((publication: any) => {
     if (!publication || typeof publication !== 'object') return publication;
     const next = { ...publication };
-    if (!next.id && typeof next.title === 'string') {
-      const base = slugify(next.title);
-      let id = base;
-      for (let n = 2; id && taken.has(id); n++) id = `${base}-${n}`;
-      next.id = id;
-      taken.add(id);
-    }
     for (const field of ['content', 'authorBio']) {
       if (typeof next[field] === 'string' && next[field] !== before.get(next.id)?.[field]) next[field] = cleanHtml(next[field]);
     }
@@ -74,7 +81,7 @@ export async function POST(request: NextRequest) {
   try {
     const current = await readContentFile(repo);
     const published = JSON.parse(current.text);
-    let content: any = body.content;
+    let content: any = assignIds(body.content);
 
     if (body.sha !== current.sha) {
       const base = JSON.parse(await readBlob(repo, body.sha));
@@ -85,7 +92,7 @@ export async function POST(request: NextRequest) {
       content = merged.value;
     }
 
-    content = prepare(content, published);
+    content = cleanChanged(content, published);
     const errors = validateContent(content, published);
     if (errors.length) return fail(400, `Not saved. ${errors.slice(0, 5).join('. ')}.`, { errors });
 

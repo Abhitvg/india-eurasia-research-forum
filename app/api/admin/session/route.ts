@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   if (!config) {
     return fail(503, 'Admin sign-in is not set up. Add ADMIN_PASSWORD (12+ characters) and SESSION_SECRET (32+ characters) in the hosting settings, then redeploy.');
   }
-  if (!rateLimit(`login:${clientIp(request.headers)}`, 5, 15 * 60 * 1000)) {
+  if (!rateLimit(`login:${clientIp(request.headers)}`, 10, 15 * 60 * 1000)) {
     return fail(429, 'Too many attempts. Wait 15 minutes and try again.');
   }
   const body = await request.json().catch(() => null);

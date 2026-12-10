@@ -46,14 +46,28 @@ export function slugify(title: string): string {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
 }
 
+// Images drawn with next/image must be local or from a host listed in next.config.mjs, or the build fails.
+const BUILD_SAFE_IMAGE = /^(\/(?!\/)|https:\/\/drive\.google\.com\/)/;
+
 export function validateContent(content: Json, published: Json): string[] {
   const errors: string[] = [];
   checkShape(content, published, '', errors);
   if (errors.length) return errors;
   checkUrls(content, '', errors);
 
+  const { home, publications } = content as { home: { welcomeImage: string }; publications: Record<string, string>[] };
+  const optimised: [string, string | undefined][] = [
+    ['home.welcomeImage', home.welcomeImage],
+    ...publications.flatMap((p, i): [string, string | undefined][] => [
+      [`publications[${i}].image`, p.image],
+      [`publications[${i}].authorImage`, p.authorImage],
+    ]),
+  ];
+  for (const [path, url] of optimised) {
+    if (url && !BUILD_SAFE_IMAGE.test(url)) errors.push(`${path} must be an uploaded image or a Google Drive link`);
+  }
+
   const seen = new Set<string>();
-  const publications = (content as { publications: Record<string, string>[] }).publications;
   publications.forEach((p, i) => {
     const name = p.title?.trim() ? `“${p.title.trim().slice(0, 60)}”` : `Article ${i + 1}`;
     for (const field of ['title', 'type', 'date', 'author']) {

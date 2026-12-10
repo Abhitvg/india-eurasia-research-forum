@@ -1008,7 +1008,7 @@ export default function AdminApp() {
           ))}
         </nav>
         <div className="p-4 border-t border-white/5 space-y-2">
-          <button onClick={signOut} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-white/30 hover:text-white text-xs font-bold rounded-lg hover:bg-white/5 transition-all">
+          <button onClick={() => { if (!hasUnsavedChanges || confirm('You have unsaved changes. Sign out and lose them?')) signOut(); }} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-white/30 hover:text-white text-xs font-bold rounded-lg hover:bg-white/5 transition-all">
             <Lock size={14} /> Logout
           </button>
         </div>
@@ -1081,7 +1081,8 @@ export default function AdminApp() {
         )}
 
         {/* Content */}
-        <div className="p-4 lg:p-8 max-w-4xl">
+        {/* Locked while saving, because the saved copy replaces what is on screen. */}
+        <div className="p-4 lg:p-8 max-w-4xl" inert={isSaving}>
           {renderTab()}
         </div>
       </main>
