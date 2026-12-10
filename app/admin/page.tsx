@@ -7,8 +7,6 @@ import { Save, Download, Upload, RotateCcw, Lock, Eye, Plus, Trash2, ChevronDown
 import { DefaultEditor } from 'react-simple-wysiwyg';
 
 
-const ADMIN_PASSWORD = '65002 u171749519@145.223.17.93';
-
 // ─── Image compression utility ─────────────────────────────────────────────
 
 async function compressImage(file: File, maxWidth = 1920, quality = 0.82): Promise<Blob> {
@@ -485,6 +483,13 @@ export default function Admin() {
 
   useEffect(() => { setDraft(content); }, [content]);
 
+  useEffect(() => {
+    fetch('/api/admin/session', { credentials: 'same-origin', cache: 'no-store' })
+      .then(response => response.json())
+      .then(data => setAuthenticated(Boolean(data.authenticated)))
+      .catch(() => setAuthenticated(false));
+  }, []);
+
   // Track unsaved changes
   useEffect(() => {
     const isDirty = JSON.stringify(draft) !== JSON.stringify(content);
@@ -503,13 +508,28 @@ export default function Admin() {
     return () => window.removeEventListener('beforeunload', handler);
   }, [hasUnsavedChanges]);
 
-  const handleLogin = () => {
-    if (password === ADMIN_PASSWORD) {
+  const handleLogin = async () => {
+    setError('');
+    try {
+      const response = await fetch('/api/admin/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ password }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || 'Login failed');
       setAuthenticated(true);
-      setError('');
-    } else {
-      setError('Incorrect password');
+      setPassword('');
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to authenticate');
     }
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/admin/session', { method: 'DELETE', credentials: 'same-origin' }).catch(() => undefined);
+    setAuthenticated(false);
+    setPassword('');
   };
 
   const handleSave = async () => {
@@ -1109,7 +1129,7 @@ export default function Admin() {
           ))}
         </nav>
         <div className="p-4 border-t border-white/5 space-y-2">
-          <button onClick={() => { setAuthenticated(false); setPassword(''); }} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-white/30 hover:text-white text-xs font-bold rounded-lg hover:bg-white/5 transition-all">
+          <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-white/30 hover:text-white text-xs font-bold rounded-lg hover:bg-white/5 transition-all">
             <Lock size={14} /> Logout
           </button>
         </div>
