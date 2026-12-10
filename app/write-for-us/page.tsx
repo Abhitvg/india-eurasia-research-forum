@@ -1,3 +1,5 @@
+import JsonLd from '@/src/components/JsonLd';
+import { breadcrumbs } from '@/lib/schema';
 import WriteForUsClient from '@/src/components/WriteForUsClient';
 import { defaultContent } from '@/src/data/siteContent';
 import { pageMetadata } from '@/lib/seo';
@@ -9,5 +11,10 @@ export const metadata = pageMetadata(
 );
 
 export default function WriteForUs() {
-  return <WriteForUsClient writeForUs={defaultContent.writeForUs} />;
+  return (
+    <>
+      <JsonLd data={breadcrumbs([['Write for Us', '/write-for-us']])} />
+      <WriteForUsClient writeForUs={defaultContent.writeForUs} />
+    </>
+  );
 }

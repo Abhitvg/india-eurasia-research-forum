@@ -142,7 +142,7 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                            <label htmlFor="name" className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em] ml-1">Full Name</label>
                            <input 
                              type="text" 
-                             id="name" 
+                             id="name" name="name" autoComplete="name"
                              required
                              value={formData.name}
                              onChange={e => setFormData({ ...formData, name: e.target.value })}
@@ -155,7 +155,7 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                            <label htmlFor="email" className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em] ml-1">Email Address</label>
                            <input 
                              type="email" 
-                             id="email" 
+                             id="email" name="email" autoComplete="email"
                              required
                              value={formData.email}
                              onChange={e => setFormData({ ...formData, email: e.target.value })}
@@ -170,7 +170,7 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                          <label htmlFor="subject" className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em] ml-1">Subject</label>
                          <input 
                            type="text" 
-                           id="subject" 
+                           id="subject" name="subject"
                            required
                            value={formData.subject}
                            onChange={e => setFormData({ ...formData, subject: e.target.value })}
@@ -183,7 +183,7 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                        <div className="space-y-3">
                          <label htmlFor="message" className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em] ml-1">Your Message</label>
                          <textarea 
-                           id="message" 
+                           id="message" name="message"
                            rows={4}
                            required
                            value={formData.message}

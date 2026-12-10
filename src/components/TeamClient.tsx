@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { motion, AnimatePresence, Variants } from 'motion/react';
+import { motion, Variants } from 'motion/react';
 import { Linkedin, ChevronDown } from 'lucide-react';
 import SubHero from '../components/SubHero';
 import type { SiteContent } from '../data/siteContent';
@@ -34,7 +34,6 @@ const itemVariants: Variants = {
 };
 
 function ProfileCard({ person, large = false }: { person: PersonData; large?: boolean; key?: string | number }) {
-  const [expanded, setExpanded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
   // Get initials for fallback
@@ -89,6 +88,7 @@ function ProfileCard({ person, large = false }: { person: PersonData; large?: bo
               href={person.linkedin}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`${person.name} on LinkedIn`}
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-50 text-gray-400 hover:text-white transition-all duration-300 shadow-sm"
             >
               <Linkedin size={12} fill="currentColor" />
@@ -97,36 +97,20 @@ function ProfileCard({ person, large = false }: { person: PersonData; large?: bo
         </div>
       </div>
 
-      {/* Expandable Bio Section */}
-      <div className="mt-8 relative z-10">
-        <motion.button
-          whileHover={{ x: 4 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => setExpanded(!expanded)}
-          className="flex items-center gap-2 text-[10px] font-black text-[#1B3B5F]/60 uppercase tracking-[0.2em] hover:text-[#E87722] transition-colors bg-gray-50/50 hover:bg-[#E87722]/5 px-4 py-2 rounded-lg"
-        >
-          {expanded ? 'Collapse Details' : 'View Full Profile'}
-          <ChevronDown size={14} className={`transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`} />
-        </motion.button>
-        
-        <AnimatePresence>
-          {expanded && (
-            <motion.div
-              initial={{ height: 0, opacity: 0, marginTop: 0 }}
-              animate={{ height: 'auto', opacity: 1, marginTop: 16 }}
-              exit={{ height: 0, opacity: 0, marginTop: 0 }}
-              transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-              className="overflow-hidden"
-            >
-              <div className="pt-2 space-y-4 border-t border-gray-100/50">
-                {person.bio.split('\n\n').map((p, i) => (
-                  <p key={i} className="text-gray-500 text-[13px] leading-[1.8] font-medium">{p}</p>
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      {/* A native disclosure keeps the biography in the page, so search engines, screen readers and agents can read it. */}
+      <details className="mt-8 relative z-10 group/bio">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-2 text-[10px] font-black text-[#1B3B5F]/70 uppercase tracking-[0.2em] hover:text-[#E87722] transition-colors bg-gray-50/50 hover:bg-[#E87722]/5 px-4 py-2 rounded-lg">
+          <span className="group-open/bio:hidden">View Full Profile</span>
+          <span className="hidden group-open/bio:inline">Collapse Details</span>
+          <span className="sr-only">of {person.name}</span>
+          <ChevronDown size={14} className="transition-transform duration-300 group-open/bio:rotate-180" />
+        </summary>
+        <div className="mt-4 pt-2 space-y-4 border-t border-gray-100/50">
+          {person.bio.split('\n\n').map((p, i) => (
+            <p key={i} className="text-gray-600 text-[13px] leading-[1.8] font-medium">{p}</p>
+          ))}
+        </div>
+      </details>
     </motion.div>
   );
 }
@@ -145,7 +129,7 @@ export default function TeamClient({ team }: { team: SiteContent['team'] }) {
         breadcrumb={[{ label: 'Our People' }]}
       />
 
-      <section className="py-20 sm:py-32 relative overflow-hidden">
+      <section className="py-20 sm:py-32 relative overflow-clip">
         {/* Subtle page-level decorative elements */}
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-blue-100/20 rounded-full blur-[120px] -z-10 translate-x-1/2 -translate-y-1/4" />
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-orange-50/20 rounded-full blur-[100px] -z-10 -translate-x-1/2 translate-y-1/4" />

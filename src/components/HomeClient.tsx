@@ -78,9 +78,8 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
           >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/30 backdrop-blur-md border border-white/20 text-white/90 text-[10px] font-black uppercase tracking-[0.4em] mb-10 shadow-2xl">
               <Globe size={12} className="text-[#E87722]" /> India Eurasia Research Forum
@@ -98,9 +97,8 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
           </motion.div>
           
           <motion.p 
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.4 }}
             className="text-lg md:text-2xl text-white mb-16 max-w-3xl mx-auto font-medium leading-relaxed drop-shadow-xl"
             style={{ textShadow: '0 2px 15px rgba(0,0,0,0.8)' }}
           >

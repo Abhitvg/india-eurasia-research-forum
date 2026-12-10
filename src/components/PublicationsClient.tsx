@@ -117,6 +117,8 @@ export default function PublicationsClient({ section, publications }: { section:
               {categories.map((category) => (
                 <button 
                   key={category}
+                  type="button"
+                  aria-pressed={activeCategory === category}
                   onClick={() => setActiveCategory(category)}
                   className={`px-8 py-3.5 rounded-xl text-[10px] font-black whitespace-nowrap transition-all uppercase tracking-[0.2em] shadow-sm transform hover:-translate-y-0.5 ${activeCategory === category ? 'bg-[#1B3B5F] text-white shadow-xl shadow-blue-900/20' : 'bg-white border border-gray-100 text-gray-400 hover:text-[#E87722] hover:border-[#E87722]/30 hover:shadow-md hover:shadow-[#E87722]/5'}`}
                 >

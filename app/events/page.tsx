@@ -1,3 +1,5 @@
+import JsonLd from '@/src/components/JsonLd';
+import { breadcrumbs } from '@/lib/schema';
 import EventsClient from '@/src/components/EventsClient';
 import { defaultContent } from '@/src/data/siteContent';
 import { isPast, newestFirst } from '@/lib/dates';
@@ -15,5 +17,10 @@ export const revalidate = 86400;
 export default function Events() {
   const { subtitle, items } = defaultContent.events;
   const past = newestFirst(items.filter((event) => isPast(event.date)));
-  return <EventsClient subtitle={subtitle} current={items.filter((event) => !isPast(event.date))} past={past} />;
+  return (
+    <>
+      <JsonLd data={breadcrumbs([['Initiatives', '/events']])} />
+      <EventsClient subtitle={subtitle} current={items.filter((event) => !isPast(event.date))} past={past} />
+    </>
+  );
 }

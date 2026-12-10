@@ -127,6 +127,8 @@ export default function Footer({ footer, settings }: { footer: SiteContent['foot
                   <input type="text" name="website" value={website} onChange={e => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] w-px h-px" />
                   <input 
                     type="email" 
+                    name="email"
+                    autoComplete="email"
                     aria-label="Email address for the newsletter"
                     required
                     value={email}

@@ -19,3 +19,5 @@ export function pageMetadata(path: string, title: string, description: string) {
     openGraph: { title, description, url: path, siteName: 'India Eurasia Research Forum (IERF)', images: ['/og-image.webp'], type: 'website' as const },
   };
 }
+
+export const comingSoon = (heading: string) => /coming (up )?soon/i.test(heading);
