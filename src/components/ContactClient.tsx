@@ -1,5 +1,6 @@
 "use client";
 
+import Link from 'next/link';
 import React, { useState } from 'react';
 import { Mail, MapPin, Phone, ArrowRight, MessageSquare, CheckCircle, RefreshCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -199,6 +200,10 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                            <a href={failure.mailto} className="underline font-black">Send it by email instead</a>
                          </p>
                        )}
+
+                       <p className="text-xs text-gray-500">
+                         We use these details only to reply to you. <Link href="/privacy" className="underline hover:text-[#E87722]">Privacy notice</Link>
+                       </p>
 
                        <button 
                          type="submit" 

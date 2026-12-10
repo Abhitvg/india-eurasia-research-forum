@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { merge } from '../lib/merge.ts';
 import { slugify, validateContent } from '../lib/validate.ts';
-import { newestFirst, parseDate } from '../lib/dates.ts';
+import { isPast, newestFirst, parseDate } from '../lib/dates.ts';
 
 const live = () => JSON.parse(fs.readFileSync(new URL('../src/data/content.json', import.meta.url), 'utf8'));
 
@@ -75,4 +75,14 @@ test('hand-typed dates sort newest first', () => {
   assert.equal(parseDate('Ongoing'), null);
   assert.deepEqual(newestFirst([{ date: 'April 2026' }, { date: '16 Nov 2026' }, { date: '' }]).map((d) => d.date), ['16 Nov 2026', 'April 2026', '']);
   assert.equal(slugify('India’s DPI: A “Multipolar” Order?'), 'india-s-dpi-a-multipolar-order');
+});
+
+test('events move to the past only after their day or month ends', () => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  assert.equal(isPast('June 02, 2026', now), true);
+  assert.equal(isPast('10 December 2026', now), false);
+  assert.equal(isPast('9th December 2026', now), true);
+  assert.equal(isPast('December 2026', now), false);
+  assert.equal(isPast('2026', now), false);
+  assert.equal(isPast('Ongoing Platform', now), false);
 });

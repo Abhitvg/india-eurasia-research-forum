@@ -16,6 +16,7 @@
     "@fontsource-variable/outfit": "^5.3.1",
     "@fontsource-variable/playfair-display": "^5.3.1",
     "@tailwindcss/postcss": "^4.3.0",
+    "@vercel/analytics": "^2.0.1",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "next": "^16.5.1",

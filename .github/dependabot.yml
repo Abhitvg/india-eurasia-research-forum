@@ -1,0 +1,13 @@
+# Opens a pull request when a new Next.js release (including security patches) appears.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+    allow:
+      - dependency-name: next
+      - dependency-name: eslint-config-next
+    groups:
+      next:
+        patterns: [next, eslint-config-next]

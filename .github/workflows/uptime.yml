@@ -1,0 +1,24 @@
+# Fails (and GitHub emails the repository owner) if the site is down,
+# admin sign-in is not set up, or publishing stops requiring sign-in.
+name: Uptime check
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://www.indiaeurasia.org
+    steps:
+      - name: Home page responds
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 30 -o /dev/null "$SITE/"
+      - name: Admin sign-in is set up
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 30 "$SITE/api/admin/session" | grep -q '"configured":true'
+      - name: Publishing requires sign-in
+        run: test "$(curl -s --retry 3 --retry-delay 20 --max-time 30 -o /dev/null -w '%{http_code}' "$SITE/api/github/content")" = 401

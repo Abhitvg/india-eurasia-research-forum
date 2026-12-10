@@ -173,8 +173,12 @@ export default function Footer({ footer, settings }: { footer: SiteContent['foot
                   <span className="text-xs font-bold uppercase tracking-[0.2em] text-gray-300 group-hover/ganga:text-white transition-colors">Volga to Ganga</span>
                </div>
             </div>
-            <div className="text-gray-300 text-xs font-medium">
-               {settings?.footerCopyright || `© ${new Date().getFullYear()} India Eurasia Research Forum. All rights reserved.`}
+            <div className="text-gray-300 text-xs font-medium space-y-2 md:text-right">
+               <div>{settings?.footerCopyright || `© ${new Date().getFullYear()} India Eurasia Research Forum. All rights reserved.`}</div>
+               <div className="space-x-4">
+                 <Link href="/privacy" className="underline hover:text-[#E87722]">Privacy notice</Link>
+                 <a href="/feed.xml" className="underline hover:text-[#E87722]">RSS feed</a>
+               </div>
             </div>
           </div>
         </div>

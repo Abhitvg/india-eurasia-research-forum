@@ -38,7 +38,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
     <div className="flex flex-col min-h-screen">
       
       {/* Hero Section */}
-      <section className="relative h-[90vh] min-h-[700px] flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[max(90vh,700px)] pt-28 pb-20 flex items-center justify-center overflow-hidden">
         {/* Cinematic Background Slider */}
         <AnimatePresence mode="popLayout">
           <motion.div 

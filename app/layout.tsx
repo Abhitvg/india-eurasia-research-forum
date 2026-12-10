@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/playfair-display';
 import '../src/index.css';
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="scroll-smooth">
       <head>
+        <link rel="alternate" type="application/rss+xml" title="IERF research" href="/feed.xml" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd(orgJsonLd) }}
@@ -65,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AdminLayoutGuard footer={<Footer footer={defaultContent.footer} settings={defaultContent.settings} />}>
           {children}
         </AdminLayoutGuard>
+        <Analytics />
       </body>
     </html>
   );

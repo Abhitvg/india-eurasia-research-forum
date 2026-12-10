@@ -75,7 +75,7 @@ export default function Header() {
         </div>
 
         {/* ── Desktop Nav ── */}
-        <div className="hidden lg:flex flex-1 justify-center items-center px-4">
+        <div className="hidden xl:flex flex-1 justify-center items-center px-4">
           {/* Nav pill */}
           <motion.nav
             animate={{
@@ -244,7 +244,7 @@ export default function Header() {
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-            className={`p-2 rounded-full lg:hidden block transition-all text-[#1B3B5F] bg-gray-100/80 hover:bg-gray-200/80`}
+            className={`p-2 rounded-full xl:hidden block transition-all text-[#1B3B5F] bg-gray-100/80 hover:bg-gray-200/80`}
           >
             {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -254,7 +254,7 @@ export default function Header() {
       {/* ── Mobile Menu (Right Drawer) ── */}
       <AnimatePresence>
         {isMenuOpen && (
-          <div className="fixed inset-0 z-[100] lg:hidden">
+          <div className="fixed inset-0 z-[100] xl:hidden">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
