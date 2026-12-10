@@ -46,13 +46,14 @@ export async function POST(request: NextRequest) {
       if (required.some(key => typeof publication[key] !== 'string' || !publication[key].trim())) {
         return NextResponse.json({ success: false, message: 'Every publication must have an ID, title, type, date, author, description, image, and article content.' }, { status: 400 });
       }
-      if (!/^[a-z0-9][a-z0-9-]{1,119}$/.test(publication.id) || ids.has(publication.id)) {
+      const normalizedId = publication.id.toLowerCase();
+      if (!/^[a-z0-9][a-zA-Z0-9-]{1,119}$/.test(publication.id) || ids.has(normalizedId)) {
         return NextResponse.json({ success: false, message: 'Publication IDs must be unique lowercase URL slugs.' }, { status: 400 });
       }
       if (publication.title.length > 240 || publication.description.length > 2000 || publication.content.length > 500_000) {
         return NextResponse.json({ success: false, message: 'Publication content exceeds an allowed field limit.' }, { status: 413 });
       }
-      ids.add(publication.id);
+      ids.add(normalizedId);
     }
 
     const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
