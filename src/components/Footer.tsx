@@ -10,29 +10,30 @@ export default function Footer() {
   const { content } = useContent();
   const c = content.footer;
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-
     setStatus('submitting');
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 800));
-
-    const newInquiry = {
-      type: 'newsletter',
-      data: { email },
-      date: new Date().toISOString()
-    };
-
-    const existing = JSON.parse(localStorage.getItem('ierf_inquiries') || '[]');
-    localStorage.setItem('ierf_inquiries', JSON.stringify([...existing, newInquiry]));
-
-    setStatus('success');
-    setEmail('');
-    setTimeout(() => setStatus('idle'), 3000);
+    setErrorMessage('');
+    try {
+      const response = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ email }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || 'Subscription could not be completed.');
+      setStatus('success');
+      setEmail('');
+      setTimeout(() => setStatus('idle'), 4000);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Subscription could not be completed.');
+      setStatus('error');
+    }
   };
 
   return (
@@ -129,6 +130,7 @@ export default function Footer() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="flex items-center bg-white/10 rounded-full p-1 border border-white/10 focus-within:border-[#E87722] transition-colors">
+                  <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                   <input 
                     type="email" 
                     required
@@ -151,6 +153,7 @@ export default function Footer() {
                     )}
                   </button>
                 </form>
+                {status === 'error' && <p role="alert" className="mt-2 text-xs text-red-200">{errorMessage}</p>}
               )}
             </div>
           </div>
