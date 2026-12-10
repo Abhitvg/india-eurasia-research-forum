@@ -31,7 +31,7 @@ export default function ContactClient() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, website: (e.currentTarget.elements.namedItem('website') as HTMLInputElement | null)?.value || '' }),
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message || 'Message could not be sent.');
