@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { Search, BookOpen, MessageCircle, Handshake, Target, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import SubHero from '../components/SubHero';
@@ -28,7 +28,7 @@ export default function AboutClient({ about }: { about: SiteContent['about'] }) 
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20 w-full">
 
-        <motion.section
+        <m.section
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -38,10 +38,10 @@ export default function AboutClient({ about }: { about: SiteContent['about'] }) 
           <p className="text-gray-600 text-lg leading-relaxed font-medium">
              {c.whoWeAre}
           </p>
-        </motion.section>
+        </m.section>
 
         {/* What We Do — Four Pillars */}
-        <motion.section
+        <m.section
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -56,7 +56,7 @@ export default function AboutClient({ about }: { about: SiteContent['about'] }) 
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {c.pillars.map((pillar, index) => (
-              <motion.div
+              <m.div
                 key={pillar.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -69,12 +69,12 @@ export default function AboutClient({ about }: { about: SiteContent['about'] }) 
                 </div>
                 <h3 className="text-xl font-black text-[#1B3B5F] mb-3">{pillar.title}</h3>
                 <p className="text-gray-500 text-sm leading-relaxed">{pillar.description}</p>
-              </motion.div>
+              </m.div>
             ))}
           </div>
-        </motion.section>
+        </m.section>
 
-        <motion.section
+        <m.section
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -88,10 +88,10 @@ export default function AboutClient({ about }: { about: SiteContent['about'] }) 
               {p}
             </p>
           ))}
-        </motion.section>
+        </m.section>
 
         {/* Focus Areas */}
-        <motion.section
+        <m.section
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -100,7 +100,7 @@ export default function AboutClient({ about }: { about: SiteContent['about'] }) 
           <h2 className="text-3xl font-black text-[#1B3B5F] mb-10 tracking-tighter">Focus Areas</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {c.focusAreas.map((area, index) => (
-              <motion.div
+              <m.div
                 key={index}
                 initial={{ opacity: 0, x: -10 }}
                 whileInView={{ opacity: 1, x: 0 }}
@@ -110,13 +110,13 @@ export default function AboutClient({ about }: { about: SiteContent['about'] }) 
               >
                 <div className="w-2.5 h-2.5 rounded-full bg-[#E87722] mt-2 flex-shrink-0 group-hover:scale-125 transition-transform" />
                 <span className="text-gray-700 text-base font-bold leading-relaxed">{area}</span>
-              </motion.div>
+              </m.div>
             ))}
           </div>
-        </motion.section>
+        </m.section>
 
         {/* Why IERF */}
-        <motion.section
+        <m.section
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -128,10 +128,10 @@ export default function AboutClient({ about }: { about: SiteContent['about'] }) 
               {p}
             </p>
           ))}
-        </motion.section>
+        </m.section>
 
         {/* CTA */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -151,7 +151,7 @@ export default function AboutClient({ about }: { about: SiteContent['about'] }) 
               Read Research <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
             </Link>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </div>
   );

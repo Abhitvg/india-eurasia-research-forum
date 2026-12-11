@@ -1,7 +1,7 @@
 "use client";
 
 import { Camera, Mail, ArrowRight, MapPin } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import SubHero from '../components/SubHero';
 import type { SiteContent } from '../data/siteContent';
 
@@ -44,14 +44,14 @@ export default function DigiEurasiaClient({ digieurasia }: { digieurasia: SiteCo
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="flex flex-col lg:flex-row gap-20 items-center mb-32">
-            <motion.div 
+            <m.div 
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               className="lg:w-1/2"
             >
               <h2 className="text-4xl md:text-5xl font-black text-[#1B3B5F] mb-10 tracking-tighter leading-tight">
-                Capturing the living <span className="text-[#E87722]">fabric</span> of our civilizations.
+                Capturing the living <span className="text-[#B8500A]">fabric</span> of our civilizations.
               </h2>
               <p className="text-gray-500 text-lg font-medium leading-relaxed italic border-l-4 border-[#E87722] pl-8 mb-10">
                 {c.quote}
@@ -66,9 +66,9 @@ export default function DigiEurasiaClient({ digieurasia }: { digieurasia: SiteCo
                   <span className="text-sm font-black text-[#1B3B5F] uppercase tracking-widest">Regional Repository</span>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
             
-            <motion.div 
+            <m.div 
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
@@ -90,12 +90,12 @@ export default function DigiEurasiaClient({ digieurasia }: { digieurasia: SiteCo
                     <img src="/images/digieurasia/landscape-4.webp" loading="lazy" className="w-full h-full object-cover" alt="Aerial view of Rashtrapati Bhawan, New Delhi" />
                   </div>
                </div>
-            </motion.div>
+            </m.div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-32">
             {c.images.map((img, idx) => (
-              <motion.div
+              <m.div
                 key={idx}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -112,18 +112,18 @@ export default function DigiEurasiaClient({ digieurasia }: { digieurasia: SiteCo
                    />
                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                    <div className="absolute bottom-10 left-10 right-10 translate-y-10 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
-                      <div className="flex items-center gap-2 text-[#E87722] text-[10px] font-black uppercase tracking-[0.2em] mb-2">
+                      <div className="flex items-center gap-2 text-[#B8500A] text-[10px] font-black uppercase tracking-[0.2em] mb-2">
                         <MapPin size={14} /> {img.location}
                       </div>
                       <p className="text-white text-xl font-black tracking-tight">{img.caption}</p>
                    </div>
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </div>
 
           <div className="max-w-4xl mx-auto">
-             <motion.div 
+             <m.div 
                initial={{ opacity: 0, y: 40 }}
                whileInView={{ opacity: 1, y: 0 }}
                viewport={{ once: true }}
@@ -141,7 +141,7 @@ export default function DigiEurasiaClient({ digieurasia }: { digieurasia: SiteCo
                 <div className="flex flex-col sm:flex-row items-center gap-8">
                   <a 
                     href="mailto:submissions@indiaeurasia.org" 
-                    className="group relative inline-flex items-center justify-center px-12 py-6 bg-[#E87722] text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-orange-600 transition-all shadow-xl shadow-[#E87722]/20 hover:shadow-[0_0_25px_rgba(232,119,34,0.4)] hover:-translate-y-1"
+                    className="group relative inline-flex items-center justify-center px-12 py-6 bg-[#B8500A] text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-[#92400E] transition-all shadow-xl shadow-[#E87722]/20 hover:shadow-[0_0_25px_rgba(232,119,34,0.4)] hover:-translate-y-1"
                   >
                     <Mail size={18} className="mr-3" />
                     Submit via Email
@@ -151,7 +151,7 @@ export default function DigiEurasiaClient({ digieurasia }: { digieurasia: SiteCo
                     {c.submissionEmail}
                   </div>
                 </div>
-             </motion.div>
+             </m.div>
           </div>
 
         </div>

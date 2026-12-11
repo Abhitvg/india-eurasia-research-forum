@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import React, { useState } from 'react';
 import { Mail, MapPin, Phone, ArrowRight, MessageSquare, CheckCircle, RefreshCcw } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import SubHero from '../components/SubHero';
 import type { SiteContent } from '../data/siteContent';
 import { sendEnquiry } from './sendEnquiry';
@@ -56,21 +56,21 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
             
             {/* Contact Info Sidebar */}
             <div className="lg:col-span-5 space-y-8">
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, x: -30 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
               >
-                <h2 className="text-[#E87722] font-black text-sm uppercase tracking-[0.3em] mb-4">Connect</h2>
+                <h2 className="text-[#B8500A] font-black text-sm uppercase tracking-[0.3em] mb-4">Connect</h2>
                 <h3 className="text-4xl font-black text-[#1B3B5F] mb-6 tracking-tight">{c.heading} <br />{c.subheading}</h3>
                 <p className="text-gray-500 font-medium leading-relaxed mb-12">
                   {c.body}
                 </p>
-              </motion.div>
+              </m.div>
 
               <div className="grid grid-cols-1 gap-6">
                 {c.info.map((info, idx) => (
-                  <motion.a
+                  <m.a
                     key={idx}
                     href={info.href === '#' ? undefined : info.href}
                     initial={{ opacity: 0, y: 10 }}
@@ -84,16 +84,16 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                     </div>
                     <div>
                       <h4 className="text-sm font-black text-[#1B3B5F] uppercase tracking-widest mb-1 group-hover:text-[#E87722] transition-colors">{info.title}</h4>
-                      <p className="text-[10px] text-gray-400 font-bold mb-1 uppercase tracking-tighter group-hover:text-gray-500">{info.desc}</p>
-                      <p className="text-[#E87722] font-black">{info.value}</p>
+                      <p className="text-[10px] text-gray-600 font-bold mb-1 uppercase tracking-tighter group-hover:text-gray-500">{info.desc}</p>
+                      <p className="text-[#B8500A] font-black">{info.value}</p>
                     </div>
-                  </motion.a>
+                  </m.a>
                 ))}
               </div>
             </div>
 
             {/* Contact Form */}
-            <motion.div
+            <m.div
                initial={{ opacity: 0, y: 30 }}
                whileInView={{ opacity: 1, y: 0 }}
                viewport={{ once: true }}
@@ -105,7 +105,7 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
 
                <AnimatePresence mode="wait">
                  {status === 'success' ? (
-                   <motion.div 
+                   <m.div 
                      key="success"
                      initial={{ opacity: 0, scale: 0.9 }}
                      animate={{ opacity: 1, scale: 1 }}
@@ -126,9 +126,9 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                        <RefreshCcw size={16} className="group-hover:rotate-180 transition-transform duration-500" />
                        Send Another Message
                      </button>
-                   </motion.div>
+                   </m.div>
                  ) : (
-                   <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                   <m.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                      <h3 className="text-4xl font-black text-[#1B3B5F] mb-12 tracking-tighter flex items-center">
                        Send a Message
                        <div className="ml-4 h-1 w-12 bg-[#E87722] rounded-full"></div>
@@ -139,7 +139,7 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                        <input type="text" name="website" value={website} onChange={e => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] w-px h-px" />
                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                          <div className="space-y-3">
-                           <label htmlFor="name" className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em] ml-1">Full Name</label>
+                           <label htmlFor="name" className="text-[10px] font-black text-[#1B3B5F]/70 uppercase tracking-[0.2em] ml-1">Full Name</label>
                            <input 
                              type="text" 
                              id="name" name="name" autoComplete="name"
@@ -152,7 +152,7 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                            />
                          </div>
                          <div className="space-y-3">
-                           <label htmlFor="email" className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em] ml-1">Email Address</label>
+                           <label htmlFor="email" className="text-[10px] font-black text-[#1B3B5F]/70 uppercase tracking-[0.2em] ml-1">Email Address</label>
                            <input 
                              type="email" 
                              id="email" name="email" autoComplete="email"
@@ -167,7 +167,7 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                        </div>
                        
                        <div className="space-y-3">
-                         <label htmlFor="subject" className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em] ml-1">Subject</label>
+                         <label htmlFor="subject" className="text-[10px] font-black text-[#1B3B5F]/70 uppercase tracking-[0.2em] ml-1">Subject</label>
                          <input 
                            type="text" 
                            id="subject" name="subject"
@@ -181,7 +181,7 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                        </div>
                        
                        <div className="space-y-3">
-                         <label htmlFor="message" className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em] ml-1">Your Message</label>
+                         <label htmlFor="message" className="text-[10px] font-black text-[#1B3B5F]/70 uppercase tracking-[0.2em] ml-1">Your Message</label>
                          <textarea 
                            id="message" name="message"
                            rows={4}
@@ -223,10 +223,10 @@ export default function ContactClient({ contact }: { contact: SiteContent['conta
                          )}
                        </button>
                      </form>
-                   </motion.div>
+                   </m.div>
                  )}
                </AnimatePresence>
-             </motion.div>
+             </m.div>
 
           </div>
         </div>

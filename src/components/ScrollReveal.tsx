@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { ReactNode } from 'react';
 
 interface ScrollRevealProps {
@@ -35,7 +35,7 @@ export default function ScrollReveal({
 
   return (
     <div style={{ width, overflow: 'visible' }} className={className}>
-      <motion.div
+      <m.div
         variants={variants}
         initial="hidden"
         whileInView="visible"
@@ -49,7 +49,7 @@ export default function ScrollReveal({
         }}
       >
         {children}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

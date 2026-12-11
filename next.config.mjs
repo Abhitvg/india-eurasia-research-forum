@@ -29,6 +29,7 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
+    qualities: [60, 75],
     // The admin screen lets editors paste Google Drive image links.
     remotePatterns: [{ protocol: 'https', hostname: 'drive.google.com' }],
   },

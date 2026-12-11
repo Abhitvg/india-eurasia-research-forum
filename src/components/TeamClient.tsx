@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { motion, Variants } from 'motion/react';
+import { m, Variants } from 'motion/react';
 import { Linkedin, ChevronDown } from 'lucide-react';
 import SubHero from '../components/SubHero';
 import type { SiteContent } from '../data/siteContent';
@@ -44,7 +44,7 @@ function ProfileCard({ person, large = false }: { person: PersonData; large?: bo
     .toUpperCase();
 
   return (
-    <motion.div
+    <m.div
       variants={itemVariants}
       whileHover={{ y: -10, transition: { duration: 0.3, ease: 'easeOut' } }}
       className={`bg-white/80 backdrop-blur-xl ${
@@ -57,7 +57,7 @@ function ProfileCard({ person, large = false }: { person: PersonData; large?: bo
       <div className="absolute -top-24 -right-24 w-48 h-48 bg-[#E87722]/5 rounded-full blur-3xl group-hover:bg-[#E87722]/10 transition-colors duration-500" />
       
       <div className={`flex ${large ? 'flex-col items-center text-center' : 'items-center'} gap-6 relative z-10`}>
-        <motion.div 
+        <m.div 
           whileHover={{ scale: 1.05 }}
           className={`${large ? 'w-40 h-40 sm:w-48 sm:h-48' : 'w-20 h-20'} rounded-full overflow-hidden flex-shrink-0 border-4 border-white shadow-xl group-hover:shadow-2xl group-hover:border-[#E87722]/30 transition-all duration-300 flex items-center justify-center bg-gray-50`}
         >
@@ -74,15 +74,15 @@ function ProfileCard({ person, large = false }: { person: PersonData; large?: bo
               {initials}
             </div>
           )}
-        </motion.div>
+        </m.div>
         
         <div className={large ? 'mt-4' : 'flex-1 min-w-0'}>
-          <h4 className={`${large ? 'text-3xl' : 'text-xl'} font-black text-[#1B3B5F] leading-tight tracking-tight mb-2 group-hover:text-[#E87722] transition-colors`}>
+          <h3 className={`${large ? 'text-3xl' : 'text-xl'} font-black text-[#1B3B5F] leading-tight tracking-tight mb-2 group-hover:text-[#E87722] transition-colors`}>
             {person.name}
-          </h4>
+          </h3>
           
           {person.linkedin && (
-            <motion.a
+            <m.a
               whileHover={{ scale: 1.05, backgroundColor: '#E87722', color: '#ffffff' }}
               whileTap={{ scale: 0.95 }}
               href={person.linkedin}
@@ -92,7 +92,7 @@ function ProfileCard({ person, large = false }: { person: PersonData; large?: bo
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-50 text-gray-400 hover:text-white transition-all duration-300 shadow-sm"
             >
               <Linkedin size={12} fill="currentColor" />
-            </motion.a>
+            </m.a>
           )}
         </div>
       </div>
@@ -111,7 +111,7 @@ function ProfileCard({ person, large = false }: { person: PersonData; large?: bo
           ))}
         </div>
       </details>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -138,15 +138,15 @@ export default function TeamClient({ team }: { team: SiteContent['team'] }) {
 
           {/* Leadership */}
           <div className="mb-24">
-            <motion.h2 
+            <m.h2 
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="text-center text-4xl sm:text-5xl font-black text-[#1B3B5F] mb-16 tracking-tighter"
             >
               Leadership
-            </motion.h2>
-            <motion.div 
+            </m.h2>
+            <m.div 
               variants={containerVariants}
               initial="hidden"
               whileInView="visible"
@@ -156,20 +156,20 @@ export default function TeamClient({ team }: { team: SiteContent['team'] }) {
               {leadershipData.map((person) => (
                 <ProfileCard key={person.name} person={person} large />
               ))}
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Research Advisor */}
           <div className="mb-32">
-            <motion.h2 
+            <m.h2 
                initial={{ opacity: 0, y: 20 }}
                whileInView={{ opacity: 1, y: 0 }}
                viewport={{ once: true }}
                className="text-center text-4xl sm:text-5xl font-black text-[#1B3B5F] mb-16 tracking-tighter"
             >
               Research Advisor
-            </motion.h2>
-            <motion.div
+            </m.h2>
+            <m.div
               variants={containerVariants}
               initial="hidden"
               whileInView="visible"
@@ -177,20 +177,20 @@ export default function TeamClient({ team }: { team: SiteContent['team'] }) {
               className="max-w-3xl mx-auto"
             >
               <ProfileCard person={advisorData} large />
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Scholarly Network */}
           <div className="mb-32">
-            <motion.h2 
+            <m.h2 
                initial={{ opacity: 0, y: 20 }}
                whileInView={{ opacity: 1, y: 0 }}
                viewport={{ once: true }}
                className="text-center text-4xl sm:text-5xl font-black text-[#1B3B5F] mb-16 tracking-tighter"
             >
               Scholarly Network
-            </motion.h2>
-            <motion.div 
+            </m.h2>
+            <m.div 
               variants={containerVariants}
               initial="hidden"
               whileInView="visible"
@@ -200,20 +200,20 @@ export default function TeamClient({ team }: { team: SiteContent['team'] }) {
               {scholarlyNetworkData.map((person) => (
                 <ProfileCard key={person.name} person={person} />
               ))}
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Technical Team */}
           <div className="mb-12">
-            <motion.h2 
+            <m.h2 
                initial={{ opacity: 0, y: 20 }}
                whileInView={{ opacity: 1, y: 0 }}
                viewport={{ once: true }}
                className="text-center text-4xl sm:text-5xl font-black text-[#1B3B5F] mb-16 tracking-tighter"
             >
               Digital Strategy
-            </motion.h2>
-            <motion.div
+            </m.h2>
+            <m.div
               variants={containerVariants}
               initial="hidden"
               whileInView="visible"
@@ -223,7 +223,7 @@ export default function TeamClient({ team }: { team: SiteContent['team'] }) {
               {technicalTeamData.map((person) => (
                 <ProfileCard key={person.name} person={person} />
               ))}
-            </motion.div>
+            </m.div>
           </div>
 
         </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { BookOpen, Calendar, ArrowRight, Search, Globe } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import SubHero from '../components/SubHero';
@@ -86,7 +86,7 @@ export default function PublicationsClient({ section, publications }: { section:
         {/* Active Region Filter Badge */}
         {region && (
           <div className="mb-8 flex justify-center">
-            <div className="inline-flex items-center gap-3 px-6 py-2 bg-[#E87722]/10 border border-[#E87722]/20 rounded-full text-[#E87722] text-[10px] font-black uppercase tracking-widest animate-in fade-in slide-in-from-top-4 duration-500">
+            <div className="inline-flex items-center gap-3 px-6 py-2 bg-[#E87722]/10 border border-[#E87722]/20 rounded-full text-[#B8500A] text-[10px] font-black uppercase tracking-widest animate-in fade-in slide-in-from-top-4 duration-500">
               <Globe size={14} /> {regionHasArticles ? `Showing Region: ${region.name}` : `No articles tagged ${region.name} yet, showing all`}
               <button 
                 onClick={clearRegionFilter}
@@ -120,7 +120,7 @@ export default function PublicationsClient({ section, publications }: { section:
                   type="button"
                   aria-pressed={activeCategory === category}
                   onClick={() => setActiveCategory(category)}
-                  className={`px-8 py-3.5 rounded-xl text-[10px] font-black whitespace-nowrap transition-all uppercase tracking-[0.2em] shadow-sm transform hover:-translate-y-0.5 ${activeCategory === category ? 'bg-[#1B3B5F] text-white shadow-xl shadow-blue-900/20' : 'bg-white border border-gray-100 text-gray-400 hover:text-[#E87722] hover:border-[#E87722]/30 hover:shadow-md hover:shadow-[#E87722]/5'}`}
+                  className={`px-8 py-3.5 rounded-xl text-[10px] font-black whitespace-nowrap transition-all uppercase tracking-[0.2em] shadow-sm transform hover:-translate-y-0.5 ${activeCategory === category ? 'bg-[#1B3B5F] text-white shadow-xl shadow-blue-900/20' : 'bg-white border border-gray-100 text-gray-600 hover:text-[#E87722] hover:border-[#E87722]/30 hover:shadow-md hover:shadow-[#E87722]/5'}`}
                 >
                   {category}
                 </button>
@@ -134,7 +134,7 @@ export default function PublicationsClient({ section, publications }: { section:
             <div className="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-inner">
                <Search className="text-gray-200" size={40} />
             </div>
-            <h3 className="text-3xl font-black text-[#1B3B5F] mb-4">{section === 'brics' ? 'No BRICS articles found' : 'No results found'}</h3>
+            <h2 className="text-3xl font-black text-[#1B3B5F] mb-4">{section === 'brics' ? 'No BRICS articles found' : 'No results found'}</h2>
             <p className="text-gray-500 font-medium text-lg max-w-md mx-auto mb-10">
               {section === 'brics' ? 'There are no BRICS articles matching your search yet. Try another keyword or check back soon.' : "We couldn't find any research matching your criteria. Try adjusting your filters or search terms."}
             </p>
@@ -175,16 +175,16 @@ export default function PublicationsClient({ section, publications }: { section:
                 </div>
                 
                 <div className="px-4 flex flex-col flex-grow">
-                  <div className="flex items-center space-x-4 text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] mb-4">
-                    <span className="flex items-center"><Calendar size={14} className="mr-2 text-[#E87722] font-bold"/> {pub.date}</span>
+                  <div className="flex items-center space-x-4 text-gray-600 text-[10px] font-black uppercase tracking-[0.2em] mb-4">
+                    <span className="flex items-center"><Calendar size={14} className="mr-2 text-[#B8500A] font-bold"/> {pub.date}</span>
                     <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
-                    <span className="flex items-center gap-1 uppercase"><Globe size={12} className="text-[#E87722]"/> {pub.region?.replace('-', ' ') || 'General'}</span>
+                    <span className="flex items-center gap-1 uppercase"><Globe size={12} className="text-[#B8500A]"/> {pub.region?.replace('-', ' ') || 'General'}</span>
                   </div>
                   
                   <Link href={`/research/${pub.id}`}>
-                    <h3 className="text-2xl font-black text-[#1B3B5F] mb-6 hover:text-[#E87722] transition-colors leading-[1.3] tracking-tight">
+                    <h2 className="text-2xl font-black text-[#1B3B5F] mb-6 hover:text-[#E87722] transition-colors leading-[1.3] tracking-tight">
                       {pub.title}
-                    </h3>
+                    </h2>
                   </Link>
                   
                   <p className="text-gray-500 text-base leading-relaxed mb-10 font-medium line-clamp-3">
@@ -192,7 +192,7 @@ export default function PublicationsClient({ section, publications }: { section:
                   </p>
                   
                   <div className="mt-auto flex items-center justify-between pt-8 border-t border-gray-50">
-                    <span className="text-[10px] font-black text-[#1B3B5F]/40 uppercase tracking-[0.2em]">{pub.author}</span>
+                    <span className="text-[10px] font-black text-[#1B3B5F]/70 uppercase tracking-[0.2em]">{pub.author}</span>
                       <Link 
                         href={`/research/${pub.id}`} 
                         className="text-[#1B3B5F] hover:text-[#E87722] font-black text-sm flex items-center transition-colors group"

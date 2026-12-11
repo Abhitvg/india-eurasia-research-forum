@@ -254,3 +254,6 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Skip layout and painting for sections that are still far off screen. */
+.defer-render { content-visibility: auto; contain-intrinsic-size: auto 800px; }

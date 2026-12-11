@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { Globe, ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -68,24 +68,24 @@ function EurasiaMapComponent() {
   return (
     <div className="relative w-full max-w-6xl mx-auto py-12 md:py-24 px-4">
       <div className="text-center mb-16">
-        <motion.div 
+        <m.div 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1B3B5F]/5 text-[#1B3B5F] text-[10px] font-black uppercase tracking-[0.3em] mb-6"
         >
           <Globe size={14} className="text-[#E87722]" /> Strategic Geography
-        </motion.div>
-        <motion.h2 
+        </m.div>
+        <m.h2 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
           className="text-4xl md:text-6xl font-black text-[#1B3B5F] mb-6 tracking-tighter"
         >
-          Visualizing <span className="text-[#E87722]">Eurasian</span> Dynamics
-        </motion.h2>
-        <motion.p 
+          Visualizing <span className="text-[#B8500A]">Eurasian</span> Dynamics
+        </m.h2>
+        <m.p 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -93,7 +93,7 @@ function EurasiaMapComponent() {
           className="text-gray-500 text-lg font-medium max-w-2xl mx-auto"
         >
           Our regional expertise covers the critical geopolitical blocks of the landmass. Click a region to explore our deep-dive research.
-        </motion.p>
+        </m.p>
       </div>
 
       <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -116,7 +116,7 @@ function EurasiaMapComponent() {
             ))}
             
             {regions.map((region) => (
-              <motion.path
+              <m.path
                 key={region.id}
                 d={paths[region.pathKey] || ''}
                 fill={hoveredRegion?.id === region.id ? '#E87722' : '#1B3B5F'}
@@ -136,7 +136,7 @@ function EurasiaMapComponent() {
 
             {/* Labels */}
             {regions.map((region) => (
-              <motion.g 
+              <m.g 
                 key={`label-${region.id}`} 
                 className="pointer-events-none"
                 initial={{ opacity: 0 }}
@@ -153,7 +153,7 @@ function EurasiaMapComponent() {
                 >
                   {region.name}
                 </text>
-              </motion.g>
+              </m.g>
             ))}
           </svg>
 
@@ -165,7 +165,7 @@ function EurasiaMapComponent() {
                 <div key={i} className="w-5 h-5 md:w-6 md:h-6 rounded-full border-2 border-white bg-gray-200"></div>
               ))}
             </div>
-            <span className="text-[8px] md:text-[10px] font-bold text-gray-400 uppercase tracking-widest">Active Data Polling</span>
+            <span className="text-[8px] md:text-[10px] font-bold text-gray-600 uppercase tracking-widest">Active Data Polling</span>
           </div>
         </div>
 
@@ -173,7 +173,7 @@ function EurasiaMapComponent() {
         <div className="lg:col-span-4 h-full">
           <AnimatePresence mode="wait">
             {hoveredRegion ? (
-              <motion.div
+              <m.div
                 key={hoveredRegion.id}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -183,7 +183,7 @@ function EurasiaMapComponent() {
                 <div className="absolute top-0 right-0 w-32 h-32 bg-[#E87722]/5 rounded-full -translate-y-12 translate-x-12 blur-2xl"></div>
                 
                 <div className="mb-6">
-                  <span className="text-[10px] font-black text-[#E87722] uppercase tracking-[0.3em] block mb-2">Regional Focus</span>
+                  <span className="text-[10px] font-black text-[#B8500A] uppercase tracking-[0.3em] block mb-2">Regional Focus</span>
                   <h3 className="text-4xl font-black text-[#1B3B5F] mb-4 tracking-tighter leading-none">{hoveredRegion.name}</h3>
                 </div>
 
@@ -192,7 +192,7 @@ function EurasiaMapComponent() {
                 </p>
                 
                 <div className="mb-12">
-                  <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-4">Strategic Interest Areas</span>
+                  <span className="text-[10px] font-black text-gray-600 uppercase tracking-widest block mb-4">Strategic Interest Areas</span>
                   <div className="flex flex-wrap gap-2">
                     {hoveredRegion.countries.map(c => (
                       <span key={c} className="px-4 py-1.5 bg-gray-50 text-[11px] font-bold text-[#1B3B5F] rounded-full border border-gray-100 transition-colors hover:bg-[#1B3B5F]/5 cursor-default">
@@ -209,10 +209,10 @@ function EurasiaMapComponent() {
                   <span className="text-xs font-black uppercase tracking-widest pl-2">Access Intelligence Archive</span>
                   <ArrowRight size={20} className="group-hover:translate-x-2 transition-transform" />
                 </button>
-              </motion.div>
+              </m.div>
             ) : (
               <div className="h-full flex flex-col justify-center p-12 bg-gray-50/50 border border-dashed border-gray-200 rounded-xl text-center">
-                <motion.div 
+                <m.div 
                   animate={{ 
                     rotate: [0, 5, -5, 0],
                     transition: { repeat: Infinity, duration: 4, ease: "easeInOut" }
@@ -220,9 +220,9 @@ function EurasiaMapComponent() {
                   className="w-20 h-20 bg-white rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-sm border border-gray-100"
                 >
                   <Globe className="text-[#1B3B5F]/20" size={40} />
-                </motion.div>
+                </m.div>
                 <h3 className="text-[#1B3B5F] font-black text-xl mb-4 tracking-tighter uppercase">Interactive Geographic Discovery</h3>
-                <p className="text-gray-400 font-medium leading-relaxed">
+                <p className="text-gray-600 font-medium leading-relaxed">
                   The Eurasian landmass is a complex matrix of emerging corridors and strategic competition. <br/><br/>
                   <span className="text-[#E87722]/60 font-bold">Select a region to initialize the strategic analysis module.</span>
                 </p>

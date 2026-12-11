@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
@@ -23,29 +23,29 @@ export default function SubHero({ title, subtitle, breadcrumb }: SubHeroProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col items-center text-center">
         {/* Breadcrumb */}
         {breadcrumb && (
-          <motion.nav 
+          <m.nav 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="flex items-center justify-center space-x-2 mb-10"
           >
-            <Link href="/" className="text-gray-400 hover:text-[#E87722] text-[10px] font-black transition-colors uppercase tracking-[0.2em] bg-white/5 px-3 py-1.5 rounded-full border border-white/10">Home</Link>
+            <Link href="/" className="text-gray-300 hover:text-[#E87722] text-[10px] font-black transition-colors uppercase tracking-[0.2em] bg-white/5 px-3 py-1.5 rounded-full border border-white/10">Home</Link>
             {breadcrumb.map((item, idx) => (
               <div key={idx} className="flex items-center space-x-2">
                 <ChevronRight size={12} className="text-gray-500" />
                 {item.href ? (
-                  <Link href={item.href} className="text-gray-400 hover:text-[#E87722] text-[10px] font-black transition-colors uppercase tracking-[0.2em] bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
+                  <Link href={item.href} className="text-gray-300 hover:text-[#E87722] text-[10px] font-black transition-colors uppercase tracking-[0.2em] bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
                     {item.label}
                   </Link>
                 ) : (
-                  <span className="text-[#E87722] text-[10px] font-black uppercase tracking-[0.2em] bg-[#E87722]/10 px-3 py-1.5 rounded-full border border-[#E87722]/20">{item.label}</span>
+                  <span className="text-[#FB923C] text-[10px] font-black uppercase tracking-[0.2em] bg-[#E87722]/10 px-3 py-1.5 rounded-full border border-[#E87722]/20">{item.label}</span>
                 )}
               </div>
             ))}
-          </motion.nav>
+          </m.nav>
         )}
 
         {/* Title & Subtitle */}
-        <motion.div
+        <m.div
            initial={false}
            animate={{ opacity: 1, y: 0 }}
            transition={{ duration: 0.8, ease: "easeOut" }}
@@ -55,11 +55,11 @@ export default function SubHero({ title, subtitle, breadcrumb }: SubHeroProps) {
             {title}
           </h1>
           {subtitle && (
-            <p className="text-lg md:text-2xl text-gray-400 font-medium leading-relaxed">
+            <p className="text-lg md:text-2xl text-gray-300 font-medium leading-relaxed">
               {subtitle}
             </p>
           )}
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

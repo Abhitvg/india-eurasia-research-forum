@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useScroll, useSpring } from 'motion/react';
+import { m, useScroll, useSpring } from 'motion/react';
 import { useState } from 'react';
 import { Calendar, User, ArrowLeft, Download, Share2, Printer, Clock, BookOpen, ExternalLink } from 'lucide-react';
 import type { PublicationData } from '../data/siteContent';
@@ -39,32 +39,31 @@ export default function PublicationDetailClient({ publication, summary, authorPa
     <div className="flex flex-col min-h-screen bg-[#F4F6F8]">
       
       {/* Reading Progress Bar */}
-      <motion.div
+      <m.div
         className="fixed top-0 left-0 right-0 h-1.5 bg-[#E87722] z-[100] origin-left"
         style={{ scaleX }}
       />
 
       {/* Detail Header */}
       <section className="bg-[#1B3B5F] pt-20 md:pt-28 pb-10 md:pb-16 text-white relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-50">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
+          <m.div
+            initial={false}
             animate={{ opacity: 1, x: 0 }}
             className="mb-8 drop-shadow-lg"
           >
             <Link href="/research" className="inline-flex items-center bg-black/25 backdrop-blur-md px-4 py-2 rounded-full text-white hover:bg-black/40 transition-colors font-bold text-sm tracking-wide group border border-white/10 shadow-lg">
               <ArrowLeft size={16} className="mr-2 group-hover:-translate-x-1 transition-transform" /> BACK TO PUBLICATIONS
             </Link>
-          </motion.div>
+          </m.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
+          <m.div
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             className="drop-shadow-2xl"
           >
             <div className="flex items-center gap-4 mb-4">
-              <span className="inline-block bg-[#E87722] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-lg">
+              <span className="inline-block bg-[#B45309] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-lg">
                 {publication.type}
               </span>
               {!hasPdf && (
@@ -91,7 +90,7 @@ export default function PublicationDetailClient({ publication, summary, authorPa
                 {publication.date}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </section>
 
@@ -130,7 +129,7 @@ export default function PublicationDetailClient({ publication, summary, authorPa
             
             {publication.imageRef && (
               <div className="px-8 pt-4 pb-0 flex flex-col items-end">
-                <p className="text-[10px] text-gray-400 font-medium italic">
+                <p className="text-[10px] text-gray-600 font-medium italic">
                   {publication.imageRef.startsWith('http') ? (
                     <a href={publication.imageRef} target="_blank" rel="noopener noreferrer" className="hover:text-[#E87722] transition-all underline decoration-gray-200">
                       View Image Source
@@ -212,7 +211,7 @@ export default function PublicationDetailClient({ publication, summary, authorPa
                       <a 
                         href={publication.pdf} 
                         download 
-                        className="flex items-center gap-1.5 px-4 py-2 bg-[#E87722] hover:bg-[#d06a1a] rounded-lg text-white text-xs font-bold transition-all shadow-md"
+                        className="flex items-center gap-1.5 px-4 py-2 bg-[#B8500A] hover:bg-[#92400E] rounded-lg text-white text-xs font-bold transition-all shadow-md"
                       >
                         <Download size={14} /> Download PDF
                       </a>
@@ -236,7 +235,7 @@ export default function PublicationDetailClient({ publication, summary, authorPa
               {(bio || authorImg) && (
                 <div className="mt-20 pt-12 border-t border-gray-100 flex flex-col items-center md:items-start gap-8">
                    <div className="w-full">
-                      <h2 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em] mb-8 flex items-center">
+                      <h2 className="text-[10px] font-black text-gray-600 uppercase tracking-[0.3em] mb-8 flex items-center">
                          <span className="w-8 h-[1px] bg-gray-200 mr-4"></span>
                          About the Author
                       </h2>
@@ -272,7 +271,7 @@ export default function PublicationDetailClient({ publication, summary, authorPa
           <aside aria-labelledby="cite-heading" className="mt-10 bg-white rounded-2xl border border-gray-100 p-6">
             <h2 id="cite-heading" className="text-sm font-bold uppercase tracking-widest text-[#1B3B5F] mb-3">Cite this article</h2>
             <p className="text-sm text-gray-700 break-words">{citation}</p>
-            <button type="button" onClick={() => copy(citation, 'Citation copied')} className="mt-3 text-sm font-bold text-[#E87722] underline">
+            <button type="button" onClick={() => copy(citation, 'Citation copied')} className="mt-3 text-sm font-bold text-[#B45309] underline">
               Copy citation
             </button>
           </aside>
@@ -284,7 +283,7 @@ export default function PublicationDetailClient({ publication, summary, authorPa
                 {related.map((item) => (
                   <li key={item.id}>
                     <Link href={`/research/${item.id}`} className="block h-full bg-white rounded-2xl border border-gray-100 p-6 hover:border-[#E87722] transition-colors">
-                      <span className="block text-xs font-bold uppercase tracking-wider text-[#E87722]">{item.type}</span>
+                      <span className="block text-xs font-bold uppercase tracking-wider text-[#B45309]">{item.type}</span>
                       <span className="block mt-2 font-bold text-[#1B3B5F]">{item.title}</span>
                       <span className="block mt-2 text-xs text-gray-500">{item.author} · {item.date}</span>
                     </Link>

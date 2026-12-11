@@ -70,7 +70,7 @@ export default async function AuthorPage({ params }: Props) {
           <ul className="space-y-6">
             {author.articles.map((article) => (
               <li key={article.id} className="bg-white border border-gray-100 rounded-2xl p-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#E87722]">{article.type} · {article.date}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#B8500A]">{article.type} · {article.date}</p>
                 <h3 className="text-xl font-bold text-[#1B3B5F] mt-2">
                   <Link href={`/research/${article.id}`} className="hover:text-[#E87722]">{article.title}</Link>
                 </h3>

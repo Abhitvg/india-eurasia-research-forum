@@ -4,8 +4,9 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Mail, Facebook, Twitter, Instagram, Menu, X, ChevronDown, Send, BookOpen, CalendarDays, Globe, Users, PenLine, MessageSquare, Compass, ChevronRight, Camera } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { useState, useEffect, useRef } from 'react';
+import LanguageSwitcher from './LanguageSwitcher';
+import { m, AnimatePresence } from 'motion/react';
 
 export default function Header() {
   const pathname = usePathname();
@@ -14,12 +15,6 @@ export default function Header() {
   const [isEventsOpen, setIsEventsOpen] = useState(false);
   const [isResearchOpen, setIsResearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  // Hindi and Russian open Google's translated copy of the current page.
-  const switchLanguage = (l: 'HI' | 'RU') => {
-    const page = `https://www.indiaeurasia.org${pathname || '/'}`;
-    window.location.assign(`https://translate.google.com/translate?sl=en&tl=${l.toLowerCase()}&u=${encodeURIComponent(page)}`);
-  };
-
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
@@ -28,11 +23,36 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Translated labels can be far longer than English ones, so measure the bar instead of trusting breakpoints.
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const check = () => {
+      bar.dataset.compact = 'false';
+      bar.dataset.tight = 'false';
+      const [logo, middle, actions] = Array.from(bar.children) as HTMLElement[];
+      const menu = middle.firstElementChild as HTMLElement | null;
+      const needed = logo.offsetWidth + (menu?.offsetWidth ?? 0) + actions.offsetWidth + 24;
+      const compact = needed > bar.clientWidth;
+      bar.dataset.compact = String(compact);
+      // Still too wide without the menu: drop the two shortcut buttons as well (the menu has them).
+      bar.dataset.tight = String(compact && logo.offsetWidth + actions.offsetWidth + 12 > bar.clientWidth);
+    };
+    const resize = new ResizeObserver(check);
+    resize.observe(bar);
+    const text = new MutationObserver(check);
+    text.observe(bar, { subtree: true, childList: true, characterData: true });
+    document.fonts?.ready.then(check);
+    return () => { resize.disconnect(); text.disconnect(); };
+  }, []);
+
   const isLight = isHomePage && !scrolled;
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 pointer-events-none flex justify-center pt-2 md:pt-4 transition-all duration-300">
-      <motion.div
+      <m.div
+        ref={barRef}
         animate={{
           backgroundColor: scrolled ? 'rgba(255, 255, 255, 0.98)' : 'rgba(255, 255, 255, 0)',
           backdropFilter: scrolled ? 'blur(16px)' : 'blur(0px)',
@@ -48,21 +68,22 @@ export default function Header() {
           damping: 20,
           mass: 1 
         }}
-        className="pointer-events-auto relative flex items-center justify-between w-[95%] max-w-[1280px] h-14 md:h-16 px-2 md:px-3"
+        className="group/bar pointer-events-auto relative flex items-center justify-between w-[95%] max-w-[1280px] h-14 md:h-16 px-2 md:px-3"
       >
         {/* ── Logo & Wordmark ── */}
         <div className="flex shrink-0 items-center">
-          <Link href="/" className="flex items-center gap-2 md:gap-3 group">
+          <Link href="/" className="flex items-center gap-2 md:gap-3 group" aria-label="India Eurasia Research Forum, home">
             <div className={`relative flex-shrink-0 transition-all duration-500 flex items-center justify-center ${scrolled ? 'w-12 h-12 md:w-14 md:h-14' : 'w-14 h-14 md:w-16 md:h-16'}`}>
               <img
                 src="/ierf-logo.svg"
-                alt="IERF Logo"
+                alt=""
                 className={`w-full h-full object-contain transition-all duration-500 ${isLight ? 'brightness-0 invert drop-shadow-[0_0_20px_rgba(255,255,255,0.4)]' : 'drop-shadow-sm'}`}
               />
             </div>
 
             <span
-              className={`hidden sm:block font-bold tracking-wide transition-all duration-300 whitespace-nowrap ${
+              translate="no"
+              className={`notranslate hidden sm:block font-bold tracking-wide transition-all duration-300 whitespace-nowrap ${
                 isLight ? 'text-white' : 'text-[#1B3B5F]'
               } ${
                 scrolled ? 'text-[13px] md:text-[16px]' : 'text-[14px] md:text-[18px]'
@@ -75,9 +96,9 @@ export default function Header() {
         </div>
 
         {/* ── Desktop Nav ── */}
-        <div className="hidden xl:flex flex-1 justify-center items-center px-4">
+        <div className="hidden xl:flex flex-1 justify-center items-center px-4 group-data-[compact=true]/bar:invisible group-data-[compact=true]/bar:w-0 group-data-[compact=true]/bar:overflow-hidden group-data-[compact=true]/bar:px-0">
           {/* Nav pill */}
-          <motion.nav
+          <m.nav
             animate={{
               backgroundColor: scrolled ? 'rgba(255,255,255,0.95)' : 'rgba(255, 255, 255, 0)',
               backdropFilter: scrolled ? 'blur(12px)' : 'blur(0px)',
@@ -112,7 +133,7 @@ export default function Header() {
               </button>
               <AnimatePresence>
                 {isEventsOpen && (
-                  <motion.div
+                  <m.div
                     initial={{ opacity: 0, y: 12, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -129,7 +150,7 @@ export default function Header() {
                       title="IERF Talks"
                       desc="Expert Perspectives"
                     />
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
             </div>
@@ -155,7 +176,7 @@ export default function Header() {
               </button>
               <AnimatePresence>
                 {isResearchOpen && (
-                  <motion.div
+                  <m.div
                     initial={{ opacity: 0, y: 12, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -177,19 +198,19 @@ export default function Header() {
                       title="DigiEurasia"
                       desc="Community Photo Gallery"
                     />
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
             </div>
 
             <NavLink to="/our-people" label="Our People" scrolled={scrolled} isLight={isLight} />
-          </motion.nav>
+          </m.nav>
         </div>
 
         {/* ── Right CTA Container ── */}
         <div className="flex shrink-0 items-center gap-2 md:gap-3">
           {/* Language Switcher Pill */}
-          <motion.div
+          <m.div
             animate={{
               backgroundColor: scrolled ? 'rgba(255,255,255,0.95)' : 'rgba(255, 255, 255, 0)',
               backdropFilter: scrolled ? 'blur(12px)' : 'blur(0px)',
@@ -198,27 +219,18 @@ export default function Header() {
             transition={{ type: 'spring', stiffness: 400, damping: 35 }}
             className="hidden md:flex items-center gap-1 p-1 rounded-full"
           >
-            {(['HI', 'RU'] as const).map((l) => (
-              <button
-                key={l}
-                onClick={() => switchLanguage(l)}
-                aria-label={l === 'HI' ? 'Read this page in Hindi' : 'Read this page in Russian'}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-black transition-all ${isLight ? 'text-white/80 hover:text-white' : 'text-[#1B3B5F]/70 hover:text-[#1B3B5F]'}`}
-              >
-                {l}
-              </button>
-            ))}
-          </motion.div>
+            <LanguageSwitcher light={isLight} />
+          </m.div>
 
           {/* Action Buttons Pill */}
-          <motion.div
+          <m.div
             animate={{
               backgroundColor: scrolled ? 'rgba(255,255,255,0.95)' : 'rgba(255, 255, 255, 0)',
               backdropFilter: scrolled ? 'blur(12px)' : 'blur(0px)',
               boxShadow: scrolled ? '0 4px 20px rgba(0,0,0,0.08)' : 'none',
             }}
             transition={{ type: 'spring', stiffness: 400, damping: 35 }}
-            className="hidden md:flex items-center gap-4 pl-4 pr-1 py-1 rounded-full"
+            className="hidden md:flex items-center gap-4 pl-4 pr-1 py-1 rounded-full group-data-[tight=true]/bar:hidden"
           >
             <Link
               href="/write-for-us"
@@ -232,30 +244,30 @@ export default function Header() {
               href="/contact"
               aria-label="Navigate to contact page"
               className={`px-5 py-2 rounded-full text-[13px] font-bold transition-all shadow-sm ${scrolled
-                  ? 'bg-[#E87722] text-white hover:bg-orange-600 hover:shadow-[0_0_15px_rgba(232,119,34,0.4)]'
+                  ? 'bg-[#B8500A] text-white hover:bg-[#92400E] hover:shadow-[0_0_15px_rgba(232,119,34,0.4)]'
                   : 'bg-white text-[#1B3B5F] hover:bg-gray-100 hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] border border-gray-100'
                 }`}
             >
               Contact Us
             </Link>
-          </motion.div>
+          </m.div>
 
           {/* Mobile menu toggle */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-            className={`p-2 rounded-full xl:hidden block transition-all text-[#1B3B5F] bg-gray-100/80 hover:bg-gray-200/80`}
+            className={`p-2 rounded-full xl:hidden group-data-[compact=true]/bar:block block transition-all text-[#1B3B5F] bg-gray-100/80 hover:bg-gray-200/80`}
           >
             {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
-      </motion.div>
+      </m.div>
 
       {/* ── Mobile Menu (Right Drawer) ── */}
       <AnimatePresence>
         {isMenuOpen && (
-          <div className="fixed inset-0 z-[100] xl:hidden">
-            <motion.div
+          <div className="fixed inset-0 z-[100]">
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -263,7 +275,7 @@ export default function Header() {
               className="absolute inset-0 bg-black/60 backdrop-blur-sm pointer-events-auto"
             />
 
-            <motion.div
+            <m.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
@@ -277,7 +289,7 @@ export default function Header() {
                   </div>
                   <div>
                     <div className="text-[#1B3B5F] font-black tracking-tight text-lg">IERF</div>
-                    <div className="text-[#E87722] text-[9px] uppercase tracking-[0.2em] font-bold">Research Forum</div>
+                    <div className="text-[#B8500A] text-[9px] uppercase tracking-[0.2em] font-bold">Research Forum</div>
                   </div>
                 </Link>
                 <button
@@ -292,18 +304,8 @@ export default function Header() {
                 <div className="space-y-6">
                   {/* Language Selector in Mobile Menu */}
                   <div className="bg-gray-50 rounded-2xl p-4 flex flex-col gap-3">
-                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1">Translate this page</span>
-                    <div className="flex items-center gap-2">
-                      {(['HI', 'RU'] as const).map((l) => (
-                        <button
-                          key={l}
-                          onClick={() => switchLanguage(l)}
-                          className="flex-1 py-3 rounded-xl text-xs font-black transition-all bg-white text-[#1B3B5F] border border-gray-100 hover:border-[#1B3B5F]/30"
-                        >
-                          {l === 'HI' ? 'हिन्दी' : 'Русский'}
-                        </button>
-                      ))}
-                    </div>
+                    <span className="text-[10px] font-black text-gray-600 uppercase tracking-widest pl-1">Translate this page</span>
+                    <LanguageSwitcher large />
                   </div>
 
                   <div className="space-y-1">
@@ -312,7 +314,7 @@ export default function Header() {
                     
                     {/* Nested Research */}
                     <div className="pt-2 pb-1">
-                      <div className="flex items-center gap-4 px-4 py-2 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Research</div>
+                      <div className="flex items-center gap-4 px-4 py-2 text-[10px] font-black text-gray-600 uppercase tracking-[0.2em]">Research</div>
                       <MobileNavLink to="/research" label="Publications" icon={<PenLine size={18} />} onClick={() => setIsMenuOpen(false)} />
                       <MobileNavLink to="/brics-special-articles" label="BRICS Special Articles" icon={<Globe size={18} />} onClick={() => setIsMenuOpen(false)} />
                       <MobileNavLink to="/digieurasia" label="DigiEurasia" icon={<Camera size={18} />} onClick={() => setIsMenuOpen(false)} />
@@ -320,7 +322,7 @@ export default function Header() {
 
                     {/* Nested Events */}
                     <div className="pt-2 pb-1">
-                      <div className="flex items-center gap-4 px-4 py-2 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Initiatives</div>
+                      <div className="flex items-center gap-4 px-4 py-2 text-[10px] font-black text-gray-600 uppercase tracking-[0.2em]">Initiatives</div>
                       <MobileNavLink to="/events/volga-to-ganga" label="Volga to Ganga" icon={<CalendarDays size={18} />} onClick={() => setIsMenuOpen(false)} />
                       <MobileNavLink to="/events/ierf-talks" label="IERF Talks" icon={<MessageSquare size={18} />} onClick={() => setIsMenuOpen(false)} />
                     </div>
@@ -342,7 +344,7 @@ export default function Header() {
                   <Link
                     href="/contact"
                     onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center justify-center py-4 rounded-2xl bg-[#E87722] text-white font-bold text-xs shadow-lg shadow-orange-500/20 hover:scale-[1.02] active:scale-95 transition-all"
+                    className="flex items-center justify-center py-4 rounded-2xl bg-[#B8500A] text-white font-bold text-xs shadow-lg shadow-orange-500/20 hover:scale-[1.02] active:scale-95 transition-all"
                   >
                     Contact Us
                   </Link>
@@ -354,12 +356,12 @@ export default function Header() {
                     <a href="https://x.com/IndiaEurasia" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><Twitter size={20} className="text-gray-500 hover:text-[#1B3B5F] transition-colors" /></a>
                     <a href="https://www.instagram.com/indiaeurasiaresearchforum/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={20} className="text-gray-500 hover:text-[#1B3B5F] transition-colors" /></a>
                   </div>
-                  <p className="text-[10px] text-gray-400 text-center font-bold uppercase tracking-widest leading-relaxed">
+                  <p className="text-[10px] text-gray-600 text-center font-bold uppercase tracking-widest leading-relaxed">
                     IERF • © 2026<br />All Rights Reserved
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </AnimatePresence>

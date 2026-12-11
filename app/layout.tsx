@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
+import Motion from '../src/components/Motion';
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/playfair-display';
 import '../src/index.css';
@@ -56,10 +57,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript><style>{'[style*="opacity:0"]{opacity:1!important;transform:none!important}'}</style></noscript>
       </head>
       <body className="font-sans text-slate-900 bg-[#FAFAFA] min-h-screen flex flex-col antialiased selection:bg-[#E87722] selection:text-white overflow-x-hidden">
-        <AdminLayoutGuard footer={<Footer footer={defaultContent.footer} settings={defaultContent.settings} />}>
-          {children}
-        </AdminLayoutGuard>
-        <Analytics />
+        <Motion>
+          <AdminLayoutGuard footer={<Footer footer={defaultContent.footer} settings={defaultContent.settings} />}>
+            {children}
+          </AdminLayoutGuard>
+        </Motion>
+        {/* The analytics script only exists on Vercel. */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

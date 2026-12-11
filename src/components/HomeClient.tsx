@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, BookOpen, Globe, Users, Camera, PlayCircle, MapPin, Calendar, ChevronRight, Send } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
@@ -40,8 +40,8 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
       {/* Hero Section */}
       <section className="relative min-h-[max(90vh,700px)] pt-28 pb-20 flex items-center justify-center overflow-hidden">
         {/* Cinematic Background Slider */}
-        <AnimatePresence mode="popLayout">
-          <motion.div 
+        <AnimatePresence mode="popLayout" initial={false}>
+          <m.div 
             key={currentImageIndex}
             initial={{ opacity: currentImageIndex === 0 ? 1 : 0, scale: 1.1, filter: currentImageIndex === 0 ? 'blur(0px)' : 'blur(10px)' }}
             animate={{ 
@@ -62,10 +62,12 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
               alt="Eurasian Geopolitics"
               fill
               priority={currentImageIndex === 0}
+              fetchPriority={currentImageIndex === 0 ? 'high' : 'auto'}
               className="object-cover object-center contrast-[1.1] brightness-[0.5] saturate-[1.2]"
               sizes="100vw"
+              quality={60}
             />
-          </motion.div>
+          </m.div>
         </AnimatePresence>
 
         {/* Cinematic Overlays */}
@@ -77,7 +79,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
-          <motion.div
+          <m.div
             initial={false}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -85,27 +87,27 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
               <Globe size={12} className="text-[#E87722]" /> India Eurasia Research Forum
             </div>
             <h1
-              className="text-4xl md:text-7xl lg:text-8xl font-black tracking-tight mb-10 leading-[1] max-w-6xl mx-auto drop-shadow-2xl"
+              className="text-[clamp(2.25rem,7.5vw,6rem)] font-black tracking-tight mb-10 leading-[1.05] max-w-6xl mx-auto drop-shadow-2xl break-words"
               style={{ 
                 fontFamily: '"Playfair Display", Georgia, serif',
                 textShadow: '0 4px 30px rgba(0,0,0,0.8)'
               }}
             >
-              Researching <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E87722] to-orange-400 drop-shadow-sm">Eurasia</span>, <br className="hidden sm:block" />
+              Researching <span className="whitespace-nowrap"><span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E87722] to-orange-400 drop-shadow-sm">Eurasia</span>,</span> <br className="hidden sm:block" />
               Bridging <span className="text-white italic font-medium">Continents.</span>
             </h1>
-          </motion.div>
+          </m.div>
           
-          <motion.p 
+          <m.p 
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             className="text-lg md:text-2xl text-white mb-16 max-w-3xl mx-auto font-medium leading-relaxed drop-shadow-xl"
             style={{ textShadow: '0 2px 15px rgba(0,0,0,0.8)' }}
           >
             {c.heroSubtitle}
-          </motion.p>
+          </m.p>
           
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.8 }}
@@ -113,9 +115,9 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
           >
             <Link 
               href="/our-people" 
-              className="shimmer-btn group relative inline-flex items-center justify-center px-12 py-5 text-sm font-black text-white bg-[#E87722] rounded-full transition-all shadow-2xl hover:shadow-[#E87722]/40 uppercase tracking-widest"
+              className="shimmer-btn group relative inline-flex items-center justify-center px-12 py-5 text-sm font-black text-white bg-[#B8500A] rounded-full transition-all shadow-2xl hover:shadow-[#E87722]/40 uppercase tracking-widest"
             >
-              <motion.div
+              <m.div
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: "spring", stiffness: 400, damping: 15 }}
@@ -123,46 +125,46 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
               >
                 {c.heroButton1}
                 <ArrowRight className="ml-3 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </motion.div>
+              </m.div>
             </Link>
             <Link 
               href="/research" 
               className="px-12 py-5 text-sm font-black text-white border border-white/30 rounded-full hover:bg-white/10 backdrop-blur-md transition-all uppercase tracking-widest"
             >
-              <motion.div
+              <m.div
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ type: "spring", stiffness: 400, damping: 15 }}
               >
                 {c.heroButton2}
-              </motion.div>
+              </m.div>
             </Link>
-          </motion.div>
+          </m.div>
         </div>
         
-        <motion.div 
+        <m.div 
           animate={{ y: [0, 15, 0] }}
           transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
           className="absolute bottom-12 left-1/2 -translate-x-1/2 text-white/30"
         >
           <div className="w-[1px] h-20 bg-gradient-to-b from-white/0 via-white/50 to-white/0"></div>
-        </motion.div>
+        </m.div>
       </section>
 
       {/* About Section */}
-      <section id="about" className="py-20 md:py-40 bg-white relative overflow-hidden">
+      <section id="about" className="defer-render py-20 md:py-40 bg-white relative overflow-hidden">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#1B3B5F]/5 rounded-full blur-3xl opacity-50"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
             <div className="lg:col-span-6 order-2 lg:order-1">
               <ScrollReveal direction="right">
-                <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#E87722]/10 text-[#E87722] text-[10px] font-black tracking-[0.3em] uppercase mb-8">
+                <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-[#E87722]/10 text-[#B8500A] text-[10px] font-black tracking-[0.3em] uppercase mb-8">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#E87722] animate-pulse"></span>
                   {c.visionBadge}
                 </div>
                 <h2 className="text-4xl md:text-6xl font-black text-[#1B3B5F] mb-10 leading-[1.1] tracking-tighter">
                   Advancing <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1B3B5F] to-blue-900">Strategic</span> <br />
-                  Vision for <span className="italic font-medium serif text-[#E87722]">Eurasia</span>
+                  Vision for <span className="italic font-medium serif text-[#B8500A]">Eurasia</span>
                 </h2>
                 <p className="text-gray-500 text-xl leading-relaxed mb-12 font-medium max-w-xl">
                   {c.visionBody}
@@ -194,7 +196,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
                     <div className="text-[9px] font-black text-gray-500 uppercase tracking-widest">{c.stat1Label}</div>
                   </div>
                   <div className="absolute bottom-10 -left-6 md:-left-12 glass-luxe-dark p-8 rounded-[2rem] w-52 text-center text-white shadow-2xl">
-                    <div className="text-4xl font-black text-[#E87722] mb-1">{c.stat2Value}</div>
+                    <div className="text-4xl font-black text-[#B8500A] mb-1">{c.stat2Value}</div>
                     <div className="text-[9px] font-black text-white/60 uppercase tracking-widest">{c.stat2Label}</div>
                   </div>
                 </div>
@@ -205,11 +207,11 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
       </section>
 
       {/* India-Eurasia at a Glance */}
-      <section className="py-20 md:py-32 bg-white relative overflow-hidden">
+      <section className="defer-render py-20 md:py-32 bg-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <ScrollReveal>
             <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-6xl font-black text-[#1B3B5F] tracking-tighter mb-4">India-Eurasia <span className="text-[#E87722]">at a Glance</span></h2>
+              <h2 className="text-4xl md:text-6xl font-black text-[#1B3B5F] tracking-tighter mb-4">India-Eurasia <span className="text-[#B8500A]">at a Glance</span></h2>
               <p className="text-gray-500 text-lg font-medium max-w-2xl mx-auto">Strategic geopolitical and economic indicators shaping the Eurasian corridor.</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -234,7 +236,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
       </section>
 
       {/* Strategic Mapping Section */}
-      <section className="bg-white py-20 relative overflow-hidden">
+      <section className="defer-render bg-white py-20 relative overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] bg-[#1B3B5F]/5 rounded-full blur-[120px] pointer-events-none"></div>
         <ScrollReveal>
           <EurasiaMap />
@@ -242,12 +244,12 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
       </section>
 
       {/* Focus Areas */}
-      <section id="focus-areas" className="py-20 md:py-40 bg-[#F4F6F8] relative overflow-hidden">
+      <section id="focus-areas" className="defer-render py-20 md:py-40 bg-[#F4F6F8] relative overflow-hidden">
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-[#E87722]/5 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <ScrollReveal>
             <div className="text-center mb-24">
-              <h3 className="text-4xl md:text-6xl font-black text-[#1B3B5F] mb-6 tracking-tighter">Strategic <span className="text-[#E87722]">Pillars</span></h3>
+              <h3 className="text-4xl md:text-6xl font-black text-[#1B3B5F] mb-6 tracking-tighter">Strategic <span className="text-[#B8500A]">Pillars</span></h3>
               <p className="text-gray-500 text-lg font-medium max-w-2xl mx-auto uppercase tracking-widest leading-loose">
                 Mapping the civilizational, economic, and security <br /> architecture of Greater Eurasia.
               </p>
@@ -258,14 +260,14 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
             <ScrollReveal className="lg:col-span-2">
               <div className="p-8 md:p-10 group h-full relative overflow-hidden transition-all bg-white hover:bg-[#1B3B5F] rounded-3xl md:rounded-[4rem] border border-gray-100 hover:border-[#1B3B5F] shadow-xl hover:shadow-[#1B3B5F]/20">
-                <div className="absolute top-0 right-0 p-16 opacity-[0.03] group-hover:opacity-[0.07] scale-150 rotate-12 transition-all duration-700 group-hover:rotate-0 text-[#E87722]">
+                <div className="absolute top-0 right-0 p-16 opacity-[0.03] group-hover:opacity-[0.07] scale-150 rotate-12 transition-all duration-700 group-hover:rotate-0 text-[#B8500A]">
                   <Globe size={250} />
                 </div>
                 <div className="relative z-10">
-                  <div className="w-20 h-20 bg-gray-50 group-hover:bg-[#E87722] rounded-[2rem] flex items-center justify-center text-[#E87722] group-hover:text-white mb-10 transition-all duration-500 shadow-inner group-hover:shadow-[#E87722]/40 scale-110">
+                  <div className="w-20 h-20 bg-gray-50 group-hover:bg-[#E87722] rounded-[2rem] flex items-center justify-center text-[#B8500A] group-hover:text-white mb-10 transition-all duration-500 shadow-inner group-hover:shadow-[#E87722]/40 scale-110">
                     <Globe size={36} />
                   </div>
-                  <h4 className="text-4xl font-black text-[#1B3B5F] group-hover:text-white mb-10 transition-colors">Core Research <span className="text-[#E87722]">Domains</span></h4>
+                  <h4 className="text-4xl font-black text-[#1B3B5F] group-hover:text-white mb-10 transition-colors">Core Research <span className="text-[#B8500A]">Domains</span></h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
                     {c.focusAreas.map((area, idx) => (
                       <div key={idx} className="flex items-center space-x-5 group/item cursor-default">
@@ -300,7 +302,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
       </section>
 
       {/* Recent Publications */}
-      <section className="py-20 md:py-32 bg-white relative overflow-hidden">
+      <section className="defer-render py-20 md:py-32 bg-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
@@ -327,7 +329,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
                     <p className="text-sm text-gray-500 mb-6 line-clamp-3 leading-relaxed">{pub.description}</p>
                     <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-100">
                       <span className="text-xs font-bold text-[#1B3B5F]">{pub.author}</span>
-                      <span className="text-xs font-medium text-gray-400">{pub.date}</span>
+                      <span className="text-xs font-medium text-gray-600">{pub.date}</span>
                     </div>
                   </div>
                 </Link>
@@ -338,8 +340,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
       </section>
 
       {/* Volga Section */}
-      <section id="volga-to-ganga" className="py-20 md:py-32 bg-[#1B3B5F] relative overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.04] bg-[url('https://www.transparenttextures.com/patterns/az-subtle.png')] pointer-events-none"></div>
+      <section id="volga-to-ganga" className="defer-render py-20 md:py-32 bg-[#1B3B5F] relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-[#1B3B5F] via-[#1B3B5F] to-blue-900"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
@@ -350,7 +351,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
                   <div className="w-64 md:w-80 h-auto">
                     <Image src="/volga_to_ganga_final.png" alt="Volga to Ganga Logo" width={400} height={400} className="w-full h-full object-contain" />
                   </div>
-                  <div className="mt-8 inline-block px-8 py-3 rounded-full bg-[#E87722] text-white text-[10px] font-black uppercase tracking-[0.5em] shadow-2xl">
+                  <div className="mt-8 inline-block px-8 py-3 rounded-full bg-[#B8500A] text-white text-[10px] font-black uppercase tracking-[0.5em] shadow-2xl">
                     Global Flagship
                   </div>
                 </div>
@@ -358,7 +359,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
             </ScrollReveal>
             <ScrollReveal direction="left" delay={0.2}>
               <div className="text-white">
-                <div className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#E87722] text-xs font-black tracking-widest uppercase mb-10">
+                <div className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#FB923C] text-xs font-black tracking-widest uppercase mb-10">
                    Civilizational Dialogue
                 </div>
                 <h2 className="text-5xl md:text-7xl font-black mb-10 tracking-tighter leading-[1.05]">
@@ -367,7 +368,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
                 <p className="text-white/70 text-2xl leading-relaxed mb-16 font-light italic">
                   {c.volgaTeaserBody}
                 </p>
-                <Link href="/events/volga-to-ganga" className="shimmer-btn group inline-flex items-center gap-5 px-12 py-6 bg-[#E87722] text-white rounded-full font-black text-sm uppercase tracking-widest hover:bg-orange-600 transition-all shadow-2xl hover:shadow-[#E87722]/50 hover:-translate-y-1">
+                <Link href="/events/volga-to-ganga" className="shimmer-btn group inline-flex items-center gap-5 px-12 py-6 bg-[#B8500A] text-white rounded-full font-black text-sm uppercase tracking-widest hover:bg-[#92400E] transition-all shadow-2xl hover:shadow-[#E87722]/50 hover:-translate-y-1">
                   Join the Dialogue <ArrowRight size={20} className="group-hover:translate-x-2 transition-transform duration-500" />
                 </Link>
               </div>
@@ -377,10 +378,10 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
       </section>
 
       {/* Mission Section */}
-      <section className="py-20 md:py-40 bg-white relative overflow-hidden">
+      <section className="defer-render py-20 md:py-40 bg-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-32">
           <ScrollReveal>
-            <h2 className="text-[#E87722] font-black text-sm uppercase tracking-[0.5em] mb-6">{c.ierfWayTitle}</h2>
+            <h2 className="text-[#B8500A] font-black text-sm uppercase tracking-[0.5em] mb-6">{c.ierfWayTitle}</h2>
             <h3 className="text-5xl md:text-7xl font-black text-[#1B3B5F] tracking-tighter">The IERF <span className="text-gray-200">Ethos</span></h3>
           </ScrollReveal>
         </div>
@@ -410,18 +411,18 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
       </section>
 
       {/* DigiEurasia Section */}
-      <section className="py-20 md:py-32 bg-[#F8FAFC] relative overflow-hidden">
+      <section className="defer-render py-20 md:py-32 bg-[#F8FAFC] relative overflow-hidden">
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#E87722]/5 rounded-full blur-[100px] -translate-y-12 translate-x-12"></div>
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[#1B3B5F]/5 rounded-full blur-[100px] translate-y-24 -translate-x-24"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <ScrollReveal>
             <div className="max-w-4xl mx-auto">
-              <div className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-white border border-gray-100 text-[#E87722] text-xs font-black tracking-widest uppercase mb-10 mx-auto shadow-sm">
+              <div className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-white border border-gray-100 text-[#B8500A] text-xs font-black tracking-widest uppercase mb-10 mx-auto shadow-sm">
                 <div className="w-2 h-2 rounded-full bg-[#E87722] animate-pulse"></div>
                 Integrated Digital Initiative
               </div>
               <h2 className="text-5xl md:text-8xl font-black text-[#1B3B5F] mb-10 tracking-tighter leading-[0.9]">
-                Digi<span className="text-[#E87722]">Eurasia</span>
+                Digi<span className="text-[#B8500A]">Eurasia</span>
               </h2>
               <p className="text-gray-500 text-2xl leading-relaxed mb-16 font-medium max-w-3xl mx-auto">
                 {c.digiTeaserBody}
@@ -432,7 +433,7 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
                    <div className="w-20 h-20 bg-[#F8FAFC] rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-inner">
                       <Camera className="text-[#E87722]" size={32} />
                    </div>
-                   <p className="text-gray-400 font-black uppercase tracking-[0.3em] text-[10px] mb-4 text-center">Community Repository</p>
+                   <p className="text-gray-600 font-black uppercase tracking-[0.3em] text-[10px] mb-4 text-center">Community Repository</p>
                    <h3 className="text-2xl font-black text-[#1B3B5F]">Advancing Digital Heritage</h3>
                 </div>
               </div>
@@ -442,18 +443,18 @@ export default function HomeClient({ home, recent }: { home: SiteContent['home']
       </section>
 
       {/* Vision / Call to Action */}
-      <section className="relative py-24 md:py-48 bg-[#1B3B5F] text-white overflow-hidden">
+      <section className="defer-render relative py-24 md:py-48 bg-[#1B3B5F] text-white overflow-hidden">
         <div className="absolute inset-0 z-0">
           <div className="absolute top-0 left-0 w-full h-full bg-[url('/images/yk_opt.webp')] bg-cover bg-fixed brightness-[0.4] contrast-[1.2] transition-transform duration-1000"></div>
           <div className="absolute inset-0 bg-gradient-to-b from-[#1B3B5F]/0 via-[#1B3B5F]/40 to-[#1B3B5F]"></div>
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           <ScrollReveal>
-            <div className="inline-block px-8 py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#E87722] text-xs font-black uppercase tracking-[0.5em] mb-12">
+            <div className="inline-block px-8 py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#FB923C] text-xs font-black uppercase tracking-[0.5em] mb-12">
               The Path Forward
             </div>
             <h2 className="text-5xl md:text-9xl font-black mb-12 leading-[1] tracking-tighter">
-              Inspiring <br /> <span className="text-[#E87722] italic font-medium serif">Dialogue.</span>
+              Inspiring <br /> <span className="text-[#FB923C] italic font-medium serif">Dialogue.</span>
             </h2>
             <p className="text-2xl text-white/70 mb-16 max-w-3xl mx-auto font-medium leading-relaxed">
               {c.ctaBody}

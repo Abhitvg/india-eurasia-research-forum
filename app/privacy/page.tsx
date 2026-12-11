@@ -22,7 +22,7 @@ const sections: [string, string[]][] = [
   ]],
   ['Other services', [
     'If you choose HI or RU, the page opens in Google Translate, and Google’s privacy terms apply there.',
-    'Some pages load images or decorative graphics from other websites, which receive your IP address when they do. Links to other sites follow their own privacy terms.',
+    'Some pages load images from other websites, which receive your IP address when they do. Links to other sites follow their own privacy terms.',
   ]],
   ['Your choices', [
     'To see, correct or delete what you have sent us, or to leave the newsletter, write to connect@indiaeurasia.org.',

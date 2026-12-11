@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { Calendar, Quote, ArrowRight } from 'lucide-react';
 import SubHero from '../components/SubHero';
 import type { SiteContent } from '../data/siteContent';
@@ -25,13 +25,13 @@ export default function VolgaToGangaClient({ volgaToGanga }: { volgaToGanga: Sit
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[#1B3B5F] opacity-[0.03] rounded-full blur-[120px] translate-y-1/2 -translate-x-1/2"></div>
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <motion.div 
+          <m.div 
             initial={{ opacity: 0, scale: 0.98 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             className="bg-white rounded-[4rem] p-12 md:p-20 shadow-2xl shadow-blue-900/10 border border-gray-100 text-center"
           >
-            <motion.div 
+            <m.div 
                initial={{ y: 20, opacity: 0 }}
                whileInView={{ y: 0, opacity: 1 }}
                viewport={{ once: true }}
@@ -40,7 +40,7 @@ export default function VolgaToGangaClient({ volgaToGanga }: { volgaToGanga: Sit
               <div className="w-full h-full p-4 md:p-8 flex items-center justify-center">
                 <img src="/volga_to_ganga_final.png" alt="Volga to Ganga Logo" className="w-full h-full object-contain" />
               </div>
-            </motion.div>
+            </m.div>
             
             <div className="relative mb-16">
                <Quote className="absolute -top-10 -left-6 text-gray-100 w-24 h-24 -z-10" />
@@ -55,12 +55,12 @@ export default function VolgaToGangaClient({ volgaToGanga }: { volgaToGanga: Sit
               ))}
             </div>
 
-            <motion.div 
+            <m.div 
               whileHover={{ scale: 1.02, borderColor: '#E87722', boxShadow: '0 0 35px rgba(232,119,34,0.4)' }}
               className="inline-flex flex-col items-center bg-[#1B3B5F] text-white p-12 rounded-[3rem] shadow-2xl shadow-[#1B3B5F]/30 border-b-8 border-white/20 transition-all"
             >
-              <h3 className="text-[#E87722] text-xs font-black uppercase tracking-[0.4em] mb-4">{c.ctaPhase}</h3>
-              <h4 className="text-3xl font-black mb-6 tracking-tight">{c.ctaHeading}</h4>
+              <p className="font-display text-[#FB923C] text-xs font-black uppercase tracking-[0.4em] mb-4">{c.ctaPhase}</p>
+              <h2 className="text-3xl font-black mb-6 tracking-tight">{c.ctaHeading}</h2>
               <p className="text-white/60 text-sm max-w-sm mx-auto mb-8 font-bold uppercase tracking-widest leading-relaxed">
                 {c.ctaBody}
               </p>
@@ -68,8 +68,8 @@ export default function VolgaToGangaClient({ volgaToGanga }: { volgaToGanga: Sit
               <a href="/contact" className="flex items-center text-xs font-black uppercase tracking-widest hover:text-[#E87722] transition-colors group">
                  Join the Waitlist <ArrowRight size={16} className="ml-3 group-hover:translate-x-2 transition-transform" />
               </a>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         </div>
       </section>
     </div>
